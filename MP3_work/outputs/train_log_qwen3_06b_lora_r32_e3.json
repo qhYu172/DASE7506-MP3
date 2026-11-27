@@ -1,0 +1,35 @@
+{
+  "base_repo": "Qwen/Qwen3-0.6B",
+  "base_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "total_params": 616235008,
+  "trainable_params": 20185088,
+  "args": {
+    "epochs": 3,
+    "lr": 0.0002,
+    "rank": 32,
+    "alpha": 64,
+    "grad_accum": 8,
+    "max_len": 1536,
+    "seed": 7506,
+    "out_name": "qwen3_06b_lora_r32_e3"
+  },
+  "n_samples": 1324,
+  "total_seconds": 1530.07,
+  "history": [
+    {
+      "epoch": 1,
+      "avg_loss": 0.18789,
+      "seconds": 515.9
+    },
+    {
+      "epoch": 2,
+      "avg_loss": 0.03296,
+      "seconds": 503.16
+    },
+    {
+      "epoch": 3,
+      "avg_loss": 0.00485,
+      "seconds": 510.73
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "use_llm": true,
+  "use_llm_verify": false,
+  "use_retrieve": true,
+  "use_repairs": true,
+  "use_probe": true,
+  "max_llm_calls": 5,
+  "max_ast_before_llm": 2
+}

@@ -1,0 +1,13 @@
+{
+  "use_llm": true,
+  "use_llm_verify": true,
+  "verify_only_risky": true,
+  "verify_skip_strong_nonempty": true,
+  "use_retrieve": true,
+  "use_repairs": true,
+  "use_probe": true,
+  "max_llm_calls": 6,
+  "empty_vote_weight": 0.8,
+  "llm_verify_bonus": 8.0,
+  "max_ast_before_llm": 1
+}

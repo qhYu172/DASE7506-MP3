@@ -10,12 +10,22 @@ MP3_work/official/
 *.pyo
 *.egg-info/
 
-# Local model weights / caches / checkpoints (never commit base weights)
+# Local model weights / caches / checkpoints / large ZIP deliverables (upload ZIPs via Releases)
 **/models/
+**/adapters/
 **/hf_cache/
 **/*.bin
 **/*.pt
 **/*.pth
+**/*.safetensors
+MP3_work/deliverables/*.zip
+MP3_work/outputs/sft_train.jsonl
+MP3_work/outputs/test-llm-audit.jsonl
+MP3_work/outputs/archive_A2_*.json
+MP3_work/outputs/cpu_v2_*.json
+MP3_work/outputs/ablations/*_validation.json
+MP3_work/outputs/ablations/*_validation_score.json
+MP3_work/outputs/ablations/*_llm.jsonl
 
 # Large intermediate prediction traces & raw logs
 MP3_work/outputs/*-train.json

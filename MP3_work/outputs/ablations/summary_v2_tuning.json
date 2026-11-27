@@ -1,0 +1,46 @@
+[
+  {
+    "name": "v2_ep3_repair_retrieve",
+    "split": "validation",
+    "correct": 99,
+    "n": 120,
+    "accuracy": 82.5,
+    "mean_tool_calls": 3.7083,
+    "llm_calls": 17,
+    "pred_score_wall_sec": 74.12,
+    "scoring_sec": 14.24
+  },
+  {
+    "name": "v2_ep3_smart_verify_noret",
+    "split": "validation",
+    "correct": 101,
+    "n": 120,
+    "accuracy": 84.1667,
+    "mean_tool_calls": 4.7583,
+    "llm_calls": 107,
+    "pred_score_wall_sec": 242.62,
+    "scoring_sec": 16.15
+  },
+  {
+    "name": "v2_ep3_smart_verify_retrieve",
+    "split": "validation",
+    "correct": 101,
+    "n": 120,
+    "accuracy": 84.1667,
+    "mean_tool_calls": 4.825,
+    "llm_calls": 101,
+    "pred_score_wall_sec": 219.76,
+    "scoring_sec": 16.92
+  },
+  {
+    "name": "v2_ep3_strong_verify_allrisky",
+    "split": "validation",
+    "correct": 100,
+    "n": 120,
+    "accuracy": 83.3333,
+    "mean_tool_calls": 4.8167,
+    "llm_calls": 108,
+    "pred_score_wall_sec": 237.27,
+    "scoring_sec": 16.81
+  }
+]

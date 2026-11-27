@@ -1,0 +1,7 @@
+{
+  "use_llm": true,
+  "use_llm_verify": true,
+  "verify_only_risky": true,
+  "use_repairs": true,
+  "use_probe": true
+}

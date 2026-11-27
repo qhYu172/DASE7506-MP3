@@ -1,0 +1,24 @@
+[
+  {
+    "name": "ablation_no_repair_cpu",
+    "split": "validation",
+    "correct": 82,
+    "n": 120,
+    "accuracy": 68.3333,
+    "mean_tool_calls": 3.05,
+    "llm_calls": 0,
+    "pred_score_wall_sec": 20.11,
+    "scoring_sec": 13.51
+  },
+  {
+    "name": "ablation_cpu_v2_full",
+    "split": "validation",
+    "correct": 94,
+    "n": 120,
+    "accuracy": 78.3333,
+    "mean_tool_calls": 3.525,
+    "llm_calls": 0,
+    "pred_score_wall_sec": 21.29,
+    "scoring_sec": 13.84
+  }
+]
