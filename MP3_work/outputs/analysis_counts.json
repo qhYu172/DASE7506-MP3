@@ -1,0 +1,11 @@
+{
+  "no_match": 24,
+  "no_match_empty": 10,
+  "hint_tasks": 57,
+  "hint_raw": 228,
+  "hint_unique_text": 75,
+  "false_public_match": 22,
+  "false_public_match_empty": 14,
+  "correct": 74,
+  "correct_empty": 15
+}

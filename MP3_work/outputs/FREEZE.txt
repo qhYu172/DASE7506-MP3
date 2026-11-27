@@ -1,0 +1,4 @@
+Frozen before test evaluation, 2026-11-16.
+Selected A2: repairs=true, adaptive=false. Validation 74/120; same as H with simpler ordering.
+Agent SHA256 157b1f46a4c0633e897ba58cf7d357f191cf72ac54811ab90053ca01911387ef.
+No design changes based on test outcomes.

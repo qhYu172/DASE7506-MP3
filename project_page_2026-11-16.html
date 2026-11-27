@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="DASE7506 MP3 SQL Repair Agent: starter code, public evaluation, leaderboard and peer review.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>DASE7506 · MP3 SQL Repair Agent</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/arena.296ce415066a.css">
+  <script type="module" src="../assets/mp3.7f58aab1fef1.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="shell masthead">
+    <a class="brand" href="#main">DASE7506 <span>/ MP3</span></a>
+    <nav aria-label="Project navigation"><a href="PROJECT.md">Project brief (.md)</a><a href="downloads/MP3_SQL_student_package.zip?v=406d69507ccf">Starter ZIP</a><a href="#leaderboard">Leaderboard</a></nav>
+  </header>
+  <main id="main" class="shell">
+    <div class="heading">
+      <h1>SQL Repair Agent</h1>
+      <p class="caption">Repair SQL using database feedback. Build a reliable perceive-plan-act loop, not just a one-shot answer generator.</p>
+      <p><span class="open-badge" id="phase-badge">Score submissions open</span><span class="caption">Individual · 10% of the course · Deadline: 30 November 2026, 23:59 (UTC+8)</span></p>
+      <p class="caption">Start entirely on CPU with shared fixed LLM hints. <strong>Harness optimization</strong> and optional <strong>weight optimization</strong> are allowed. If you train an LLM, use <strong>Qwen3-0.6B LoRA only</strong>; submit adapters, not full or merged model weights.</p>
+      <p class="caption">Ranked grading: top 35% A, next 50% B, final 15% C. Equal scores share a rank; boundary ties receive the higher band. See the project brief for eligibility, limits and rounding.</p>
+      <p class="caption">All methods compete on one leaderboard. Peer review: <strong>1–7 December 2026</strong>, ending 7 December at 23:59 (UTC+8). Scores freeze at the submission deadline; the instructor releases submitted artifacts for reproduction.</p>
+      <p class="verification-notice">The full evaluation set and scorer are included. Evaluate all 240 test tasks locally, then report your result here. Scores are self-reported and subject to instructor reproduction and compliance checks. This static website does not execute submissions.</p>
+      <p class="caption"><a href="PROJECT.md">Read the complete specification</a> · <a href="downloads/MP3_SQL_student_package.zip?v=406d69507ccf">Download starter code and public data</a> · <a href="downloads/MP3_SQL_student_package.zip.sha256?v=406d69507ccf">SHA-256 checksum</a></p>
+      <p class="caption" id="phase-note" role="status"></p>
+    </div>
+    <div id="workspace" class="workspace mp2-workspace">
+      <section id="submit" aria-labelledby="submit-title">
+        <h2 id="submit-title">Submit your test result</h2>
+        <form id="submission-form" class="panel">
+          <label for="student-id">Student ID <span>Required; displayed publicly</span></label>
+          <input id="student-id" type="text" maxlength="64" required autocomplete="off">
+          <label for="score-file">Official test-score JSON <span>Generated locally by the supplied scorer; read in your browser</span></label>
+          <input id="score-file" type="file" accept=".json,application/json" required>
+          <p class="caption" id="score-status" role="status">Evaluate the full test split, then select outputs/test-score.json.</p>
+          <label for="score">Reported accuracy <span>Computed from the score file, not editable here</span></label>
+          <input id="score" type="text" readonly placeholder="— / 240">
+          <label for="code-url">Source export ZIP link <span>Immutable HTTPS download</span></label>
+          <input id="code-url" type="url" pattern="https://.*" maxlength="500" required placeholder="https://.../submission.zip">
+          <fieldset id="adapter-fields">
+            <legend>LoRA adapter (optional)</legend>
+            <p class="caption">Only if you trained Qwen3-0.6B: a separate ZIP containing adapter_model.safetensors and adapter_config.json. No base or merged weights. Describe any model and its loading instructions in your report; there are no separate ranking tracks.</p>
+            <label for="adapter-url">Adapter ZIP link</label>
+            <input id="adapter-url" type="url" pattern="https://.*" maxlength="500" placeholder="https://.../adapter.zip">
+          </fieldset>
+          <p class="caption privacy-note">Your ID, score and evaluation metadata are public. Download URLs are encrypted until the instructor publishes them for peer review. GitHub retains your account. Include your report, configuration, predictions, complete score JSON and reproduction commands in the source ZIP. Remove credentials and private data before submitting.</p>
+          <label class="check-label consent"><input id="consent" type="checkbox" required>I confirm this is my individual work and I accept the published rules and privacy notice.</label>
+          <button id="prepare-submit" type="submit" class="button full">Prepare score submission ↗</button>
+          <p class="caption handoff-note">Next click <strong>Submit on GitHub</strong> and create the issue. Preparing a link alone does not save your submission. Improvements need a new issue and immutable artifacts.</p>
+          <div id="submission-status" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+      <section id="leaderboard" aria-labelledby="leaderboard-title">
+        <div class="section-title"><h2 id="leaderboard-title">Leaderboard</h2><button class="text-button" id="refresh" type="button">Refresh ↻</button></div>
+        <div class="board-controls"><p class="caption">One leaderboard · Best eligible result per student · Higher accuracy is better</p><label class="check-label"><input id="history" type="checkbox">All submissions</label></div>
+        <div class="table-wrap"><table><caption class="sr-only">MP3 public test results and peer review</caption><thead><tr><th scope="col">Rank</th><th scope="col">Student ID</th><th scope="col">Accuracy ↑</th><th scope="col">Artifacts</th><th scope="col">Status</th><th scope="col">Peer Review Report</th></tr></thead><tbody id="board-body"><tr><td colspan="6" class="empty">Loading reported results…</td></tr></tbody></table></div>
+        <p class="caption">Self-reported does not mean independently verified. Final grades use the instructor-confirmed eligible ranking. After creating an issue, allow a few minutes for synchronization.</p>
+        <div class="board-footer"><p class="caption" id="sync-status" role="status" aria-live="polite"></p><a href="https://github.com/xudongwu-0/xudongwu-0.github.io/issues?q=is%3Aissue+%22DASE7506%22+%22MP3%22" target="_blank" rel="noopener noreferrer">Submission records ↗</a></div>
+      </section>
+    </div>
+  </main>
+  <dialog id="challenge-dialog"><form id="challenge-form">
+    <div class="dialog-heading"><h2>Peer Review Report</h2><button type="button" id="close-dialog" class="text-button" aria-label="Close">×</button></div>
+    <p id="challenge-target" class="caption"></p>
+    <label for="reproduced-score">Reproduced accuracy (%) <span>Required; use the full official test evaluation</span></label><input id="reproduced-score" type="number" min="0" max="100" required step="any">
+    <label for="review-reason">Report (Markdown) <span>Optional</span></label><textarea id="review-reason" maxlength="2000" rows="4" placeholder="Describe your reproduction commands, environment and findings."></textarea>
+    <label for="evidence-url">Evidence link <span>Optional</span></label><input id="evidence-url" type="url" pattern="https://.*" maxlength="500" placeholder="https://github.com/you/reproduction">
+    <p class="caption handoff-note">Use the submitted immutable links and the same source, optional adapter and official evaluator. GitHub reports are public. Reports alone do not affect grades; the instructor adjudicates discrepancies. Review closes 7 December 2026, 23:59 (UTC+8).</p>
+    <button type="submit" class="button full">Prepare Peer Review Report ↗</button>
+    <p class="caption handoff-note">You can also <a id="email-report" href="mailto:wu.xudong@connect.hku.hk">email your report to wu.xudong@connect.hku.hk</a>. Include the submission number and reproduced score.</p><div id="challenge-status" role="status" aria-live="polite"></div>
+  </form></dialog>
+  <noscript><p class="shell">Enable JavaScript to read the leaderboard, load your score file and submit a peer review report.</p></noscript>
+</body>
+</html>

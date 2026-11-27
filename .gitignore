@@ -1,0 +1,34 @@
+# Official starter archive & extracted dataset (obtain separately from course site)
+MP3_SQL_student_package.zip
+MP3_work/official/
+
+# Python virtual environments & caches
+**/.venv/
+**/.venv_*/
+**/__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# Local model weights / caches / checkpoints (never commit base weights)
+**/models/
+**/hf_cache/
+**/*.bin
+**/*.pt
+**/*.pth
+
+# Large intermediate prediction traces & raw logs
+MP3_work/outputs/*-train.json
+MP3_work/outputs/*-train-score.json
+MP3_work/outputs/*-validation.json
+MP3_work/outputs/*-validation-score.json
+MP3_work/outputs/*.log
+
+# OS / IDE / secrets
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+*.pem
+*.key

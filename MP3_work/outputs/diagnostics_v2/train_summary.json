@@ -1,0 +1,59 @@
+{
+  "split": "train",
+  "elapsed_sec": 15.11,
+  "stats": {
+    "n": 480,
+    "draft_pub": 198,
+    "draft_3": 148,
+    "draft_false_pass": 50,
+    "hint_pub": 385,
+    "hint_3": 347,
+    "dh_pub": 397,
+    "dh_3": 357,
+    "dha_3": 363,
+    "unsolved_dh": 123,
+    "unsolved_dh_no_pub_pass": 83,
+    "solvable_dh": 357,
+    "solvable_dh_unique_pub_pass": 226,
+    "solvable_dh_multi_pub_pass": 131,
+    "solvable_dh_multi_consensus_ok": 127,
+    "unsolved_dh_has_false_pass": 40
+  },
+  "rates_pct": {
+    "draft_3": 30.83,
+    "hint_oracle_3": 72.29,
+    "draft_or_hint_oracle_3": 74.38,
+    "draft_or_hint_or_basic_ast_oracle_3": 75.62,
+    "draft_or_hint_pub_oracle": 82.71
+  },
+  "draft_vs_hint_truth_matrix": {
+    "draft=False_hint=False": 123,
+    "draft=False_hint=True": 209,
+    "draft=True_hint=False": 10,
+    "draft=True_hint=True": 138
+  },
+  "err_types_draft": {
+    "pub_pass": 198,
+    "err:no_such_column": 117,
+    "wrong:values_or_order": 36,
+    "wrong:row_count": 35,
+    "wrong:empty_when_nonempty": 29,
+    "wrong:col_count": 25,
+    "err:ambiguous_col": 17,
+    "err:syntax": 11,
+    "err:no_such_table": 6,
+    "err:aggregate": 5,
+    "err:other(operationalerror: 'happy_hour' is not a funct)": 1
+  },
+  "err_types_unsolved_dh": {
+    "all_pub_pass_are_false_pass": 40,
+    "wrong:row_count": 25,
+    "wrong:values_or_order": 24,
+    "wrong:empty_when_nonempty": 15,
+    "wrong:col_count": 14,
+    "err:no_such_column": 4,
+    "err:syntax": 1
+  },
+  "selection_gap_count": 4,
+  "unsolved_dh_count": 123
+}

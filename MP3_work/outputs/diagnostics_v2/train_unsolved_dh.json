@@ -1,0 +1,2585 @@
+[
+  {
+    "id": "train-adc8bb4c90469db1",
+    "db_id": "student_1",
+    "question": "What are the first names of the teachers who teach grade 1?",
+    "ordered": false,
+    "draft": "SELECT FirstName\nFROM teachers\nWHERE Grade = 1;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT DISTINCT T2.firstname FROM list AS T1 JOIN teachers AS T2 ON T1.classroom  =  T2.classroom WHERE grade  =  1",
+    "unique_hints": [
+      {
+        "sql": "SELECT t.FirstName FROM teachers AS t JOIN list AS l ON t.Classroom = l.Classroom WHERE l.Grade = 1",
+        "votes": 4,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-c73cc50378dfdfba",
+    "db_id": "products_gen_characteristics",
+    "question": "How many products have their color described as 'white' or have a characteristic with the name 'hot'?",
+    "ordered": false,
+    "draft": "SELECT COUNT(*) \nFROM Products \nWHERE product_description LIKE '%white%' OR \n      (SELECT characteristic_name FROM Product_Characteristics \n       WHERE product_characteristic_value = 'hot') IS NOT NULL;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT count(*) FROM products AS t1 JOIN product_characteristics AS t2 ON t1.product_id  =  t2.product_id JOIN CHARACTERISTICS AS t3 ON t2.characteristic_id  =  t3.characteristic_id JOIN ref_colors AS t4 ON t1.color_code  =  t4.color_code WHERE t4.color_description  =  \"white\" OR t3.characteristic_name  =  \"hot\"",
+    "unique_hints": [
+      {
+        "sql": "SELECT COUNT(DISTINCT Products.product_id) FROM Products LEFT JOIN Product_Characteristics ON Products.product_id = Product_Characteristics.product_id LEFT JOIN Characteristics ON Product_Characteristics.characteristic_id = Characteristics.characteristic_id WHERE Products.color_description = 'white' OR Characteristics.characteristic_name = 'hot'",
+        "votes": 4,
+        "err": "err:no_such_column",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-586a26b875816fb7",
+    "db_id": "csu_1",
+    "question": "In what year was the most degrees conferred?",
+    "ordered": true,
+    "draft": "SELECT Year\nFROM degrees\nORDER BY Degrees DESC\nLIMIT 1;",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT YEAR FROM degrees GROUP BY YEAR ORDER BY sum(degrees) DESC LIMIT 1",
+    "unique_hints": [
+      {
+        "sql": "SELECT Year FROM degrees ORDER BY Degrees DESC LIMIT 1",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-594f7846a27cf8de",
+    "db_id": "browser_web",
+    "question": "Show the accelerator names and supporting operating systems that are not compatible with the browser named 'Opera'.",
+    "ordered": false,
+    "draft": "SELECT accelerator.name, accelerator.operating_system\nFROM Web_client_accelerator accelerator\nJOIN accelerator_compatible_browser on accelerator.id = accelerator_compatible_browser.accelerator_id\nWHERE browser.name = 'Opera'\nAND accelerator_compatible_browser.compatible_since_year IS NULL;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT name ,  operating_system FROM web_client_accelerator EXCEPT SELECT T1.name ,  T1.operating_system FROM web_client_accelerator AS T1 JOIN accelerator_compatible_browser AS T2 ON T2.accelerator_id  =  T1.id JOIN browser AS T3 ON T2.browser_id  =  T3.id WHERE T3.name  =  'Opera'",
+    "unique_hints": [
+      {
+        "sql": "SELECT accelerator.name, accelerator.Operating_system FROM Web_client_accelerator AS accelerator LEFT JOIN accelerator_compatible_browser ON accelerator.id = accelerator_compatible_browser.accelerator_id LEFT JOIN browser ON accelerator_compatible_browser.browser_id = browser.id WHERE browser.name <> 'Opera'",
+        "votes": 4,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-5f36a874df0ce42d",
+    "db_id": "chinook_1",
+    "question": "What is the least common media type in all tracks?",
+    "ordered": true,
+    "draft": "SELECT MediaTypeId\nFROM Track\nWHERE MediaTypeId IN (\n    SELECT MediaTypeId\n    FROM Track\n    GROUP BY MediaTypeId\n    HAVING COUNT(*) = (SELECT COUNT(*) FROM Track)\n)\nORDER BY MediaTypeId ASC\nLIMIT 1;",
+    "draft_err": "wrong:empty_when_nonempty",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T1.Name FROM MEDIATYPE AS T1 JOIN TRACK AS T2 ON T1.MediaTypeId  =  T2.MediaTypeId GROUP BY T2.MediaTypeId ORDER BY COUNT(*) ASC LIMIT 1",
+    "unique_hints": [
+      {
+        "sql": "SELECT t.MediaTypeId, mt.Name FROM Track AS t JOIN MediaType AS mt ON t.MediaTypeId = mt.MediaTypeId GROUP BY t.MediaTypeId ORDER BY COUNT(*) ASC LIMIT 1",
+        "votes": 4,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-089c94c444974247",
+    "db_id": "network_2",
+    "question": "How many people are older than every engineer?",
+    "ordered": false,
+    "draft": "SELECT COUNT(*) \nFROM Person \nWHERE age > (SELECT age \n          FROM PersonFriend \n          WHERE friend = Person.name \n          AND year = (SELECT MAX(year) FROM PersonFriend \n                    WHERE friend = Person.name \n                    AND year = (SELECT MAX(year) FROM PersonFriend \n                          WHERE friend = Person.name \n                          AND year = (SELECT MAX(year) FROM PersonFriend \n                                    WHERE friend = Person.name \n                                    AND year = (SELECT MAX(year) FROM PersonFriend \n                                          WHERE friend = Person.name \n                                          AND year = (SELECT MAX(year) FROM PersonFriend \n                                                WHERE friend = Person.name \n                                                AND year = (SELECT MAX(year) FROM PersonFriend \n                                                      WHERE friend = Person.name \n                                                      AND year = (SELECT MAX(year) FROM PersonFriend \n                                                            WHERE friend = Person.name \n                                                            AND year = (SELECT MAX(year) FROM PersonFriend \n                                                                  WHERE friend = Person.name \n                                                                  AND year = (SELECT MAX(year) FROM PersonFriend \n                                                                        WHERE friend = Person.name \n                                                                        AND year = (SELECT MAX(year) FROM PersonFriend \n                                                                                          WHERE friend = Person.name \n                                                                                          AND year = (SELECT MAX(year) FROM PersonFriend \n                                                                                                    WHERE friend = Person.name \n                                                                                                    AND year = (SELECT MAX(year) FROM PersonFriend \n                                                                                                          WHERE friend = Person.name \n                                                                                                          AND year = (SELECT MAX(year) FROM PersonFriend \n                                                                                                                WHERE friend = Person.name \n                                                                                                                AND year = (SELECT MAX(year) FROM PersonFriend \n                                                                                                                      WHERE friend = Person.name \n                                                                                                                      AND year = (SELECT MAX(year) FROM PersonFriend \n                                                                                                                            WHERE friend = Person.name \n                                                                                                                            AND year = (SELECT MAX(year) FROM PersonFriend \n                                                                                                                                  WHERE friend = Person.name \n                                                                                                                                  AND year = (SELECT MAX(year) FROM PersonFriend \n                                                                                                                                        WHERE friend = Person.name",
+    "draft_err": "err:syntax",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT count(*) FROM Person WHERE age  >  (SELECT max(age) FROM person WHERE job  =  'engineer')",
+    "unique_hints": [
+      {
+        "sql": "SELECT COUNT(*) FROM Person WHERE age > ALL (SELECT age FROM PersonFriend WHERE friend = Person.name GROUP BY friend)",
+        "votes": 4,
+        "err": "err:syntax",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-35ad911efe8a7773",
+    "db_id": "pilot_record",
+    "question": "Show names of pilots that have more than one record.",
+    "ordered": false,
+    "draft": "SELECT pilot.Pilot_name\nFROM pilot\nJOIN pilot_record ON pilot.Pilot_ID = pilot_record.Pilot_ID\nGROUP BY pilot.Pilot_name\nHAVING COUNT(pilot_record.Aircraft_ID) > 1;",
+    "draft_err": "wrong:col_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T2.Pilot_name ,  COUNT(*) FROM pilot_record AS T1 JOIN pilot AS T2 ON T1.pilot_ID  =  T2.pilot_ID GROUP BY T2.Pilot_name HAVING COUNT(*)  >  1",
+    "unique_hints": [
+      {
+        "sql": "SELECT pilot.Pilot_name FROM pilot JOIN pilot_record ON pilot.Pilot_ID = pilot_record.Pilot_ID GROUP BY pilot.Pilot_ID HAVING COUNT(pilot_record.Record_ID) > 1",
+        "votes": 4,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-b21519e5accb137e",
+    "db_id": "document_management",
+    "question": "Count the number of users that are logged in.",
+    "ordered": false,
+    "draft": "SELECT COUNT(*) AS users_logged_in\nFROM Users\nWHERE user_login = 'logged_in';",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT count(*) FROM users WHERE user_login  =  1",
+    "unique_hints": [
+      {
+        "sql": "SELECT COUNT(*) AS users_logged_in FROM Users WHERE NOT user_login IS NULL",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-b7a8ef7d9c9897e6",
+    "db_id": "loan_1",
+    "question": "What is the average credit score for customers who have taken a loan?",
+    "ordered": false,
+    "draft": "SELECT AVG(credit_score) AS average_credit_score\nFROM customer\nJOIN loan ON customer.cust_ID = loan.cust_ID\nWHERE loan.branch_ID = bank.branch_ID",
+    "draft_err": "err:no_such_column",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT avg(credit_score) FROM customer WHERE cust_id IN (SELECT cust_id FROM loan)",
+    "unique_hints": [
+      {
+        "sql": "SELECT AVG(customer.credit_score) AS average_credit_score FROM customer JOIN loan ON customer.cust_ID = loan.cust_ID",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-21a3c9b4de450380",
+    "db_id": "coffee_shop",
+    "question": "Find the ids and names of members who are under age 30 or with black membership card.",
+    "ordered": false,
+    "draft": "SELECT member.Member_ID, member.Name\nFROM member\nJOIN happy_hour_member ON member.Member_ID = happy_hour_member.Member_ID\nWHERE member.Age < 30 OR happy_hour_member.Total_amount IS NOT NULL;",
+    "draft_err": "wrong:row_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT name ,  member_id FROM member WHERE Membership_card  =  'Black' OR age  <  30",
+    "unique_hints": [
+      {
+        "sql": "SELECT member.Member_ID, member.Name FROM member WHERE member.Age < 30 OR member.Membership_card = 'black'",
+        "votes": 4,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-8e8f5f32bf4bf6dc",
+    "db_id": "aircraft",
+    "question": "List the names of aircrafts and the number of times it won matches.",
+    "ordered": false,
+    "draft": "SELECT aircraft.Aircraft, COUNT(airport_aircraft.Aircraft_ID) AS times_won\nFROM aircraft\nJOIN airport_aircraft ON aircraft.Aircraft_ID = airport_aircraft.Aircraft_ID\nGROUP BY aircraft.Aircraft",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T1.Aircraft ,  COUNT(*) FROM aircraft AS T1 JOIN MATCH AS T2 ON T1.Aircraft_ID  =  T2.Winning_Aircraft GROUP BY T2.Winning_Aircraft",
+    "unique_hints": [
+      {
+        "sql": "SELECT aircraft.Aircraft, COUNT(match.Winning_Aircraft) AS times_won FROM aircraft LEFT JOIN match ON aircraft.Aircraft_ID = match.Winning_Aircraft GROUP BY aircraft.Aircraft",
+        "votes": 4,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-cd5a4b149c36067c",
+    "db_id": "station_weather",
+    "question": "Find the number and time of the train that goes from Chennai to Guruvayur.",
+    "ordered": false,
+    "draft": "SELECT COUNT(*) AS number_of_trains, train.time AS time\nFROM train\nJOIN route ON train.train_id = route.train_id\nJOIN station ON route.station_id = station.id\nWHERE station.network_name = 'Chennai' AND station.destination = 'Guruvayur';",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT train_number ,  TIME FROM train WHERE origin  =  'Chennai' AND destination  =  'Guruvayur'",
+    "unique_hints": [
+      {
+        "sql": "SELECT train.train_number, train.time FROM train JOIN route ON train.train_id = route.train_id JOIN station ON route.station_id = station.id WHERE station.network_name = 'Chennai' AND train.destination = 'Guruvayur'",
+        "votes": 4,
+        "err": "err:no_such_column",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-20210ade279627d0",
+    "db_id": "voter_2",
+    "question": "Find the distinct last names of the students who have class president votes.",
+    "ordered": false,
+    "draft": "SELECT DISTINCT LName\nFROM Student\nWHERE Student.StuID IN (\n    SELECT StuID\n    FROM Voting_record\n    WHERE Election_Cycle = 'Class' AND Class_President_Vote = 1\n);",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT DISTINCT T1.LName FROM STUDENT AS T1 JOIN VOTING_RECORD AS T2 ON T1.StuID  =  T2.CLASS_President_VOTE",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT S.LName FROM Student AS S JOIN Voting_record AS V ON S.StuID = V.Class_President_Vote WHERE V.Election_Cycle = 'Class'",
+        "votes": 2,
+        "err": "pub_pass",
+        "pub": true
+      },
+      {
+        "sql": "SELECT DISTINCT s.LName FROM Student AS s JOIN Voting_record AS v ON s.StuID = v.Class_President_Vote WHERE v.Election_Cycle = 'Class'",
+        "votes": 1,
+        "err": "pub_pass",
+        "pub": true
+      },
+      {
+        "sql": "SELECT DISTINCT S.LName FROM Student AS S JOIN Voting_record AS V ON S.StuID = V.Class_President_Vote WHERE V.Election_Cycle = 'Class' AND NOT V.Class_President_Vote IS NULL",
+        "votes": 1,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-d6153d98a3bee081",
+    "db_id": "twitter_1",
+    "question": "List the names of 5 users followed by the largest number of other users.",
+    "ordered": true,
+    "draft": "SELECT name, followers\nFROM user_profiles\nORDER BY followers DESC\nLIMIT 5;",
+    "draft_err": "wrong:col_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT name FROM user_profiles ORDER BY followers DESC LIMIT 5",
+    "unique_hints": [
+      {
+        "sql": "SELECT up.name FROM follows AS f JOIN user_profiles AS up ON f.f2 = up.uid GROUP BY up.uid ORDER BY COUNT(f.f1) DESC LIMIT 5",
+        "votes": 2,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      },
+      {
+        "sql": "SELECT up.name FROM follows AS f JOIN user_profiles AS up ON f.f2 = up.uid GROUP BY up.uid ORDER BY COUNT(DISTINCT f.f1) DESC LIMIT 5",
+        "votes": 2,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-b58a7fb90b678870",
+    "db_id": "store_1",
+    "question": "Find the number of employees whose title is IT Staff from each city?",
+    "ordered": false,
+    "draft": "SELECT employees.city, COUNT(employees.id) AS count\nFROM employees\nGROUP BY employees.city;",
+    "draft_err": "wrong:row_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT count(*) ,  city FROM employees WHERE title  =  'IT Staff' GROUP BY city",
+    "unique_hints": [
+      {
+        "sql": "SELECT employees.city, COUNT(employees.id) AS count FROM employees WHERE employees.title = 'IT Staff' GROUP BY employees.city",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-a1e00812edad6abe",
+    "db_id": "cinema",
+    "question": "What are all the locations with a cinema?",
+    "ordered": false,
+    "draft": "SELECT cinema.Location\nFROM cinema\nWHERE cinema.Cinema_ID IN (\n    SELECT cinema.Cinema_ID\n    FROM schedule\n    JOIN cinema ON schedule.Cinema_ID = cinema.Cinema_ID\n    GROUP BY cinema.Cinema_ID\n    HAVING COUNT(schedule.Film_ID) > 0\n);",
+    "draft_err": "wrong:row_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT DISTINCT LOCATION FROM cinema",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT cinema.Location FROM cinema JOIN schedule ON cinema.Cinema_ID = schedule.Cinema_ID",
+        "votes": 4,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-4ff72d4ea9363a0b",
+    "db_id": "insurance_policies",
+    "question": "Find the claim id and claim date of the claim that incurred the most settlement count. Also tell me the count.",
+    "ordered": true,
+    "draft": "SELECT Claims.Claim_ID, Claims.Date_Claim_Made, COUNT(Payments.Settlement_ID) AS settlement_count\nFROM Claims\nJOIN Payments ON Claims.Claim_ID = Payments.Settlement_ID\nGROUP BY Claims.Claim_ID, Claims.Date_Claim_Made\nORDER BY settlement_count DESC\nLIMIT 1;",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T1.claim_id ,  T1.date_claim_made ,  count(*) FROM Claims AS T1 JOIN Settlements AS T2 ON T1.claim_id  =  T2.claim_id GROUP BY T1.claim_id ORDER BY count(*) DESC LIMIT 1",
+    "unique_hints": [
+      {
+        "sql": "SELECT Claims.Claim_ID, Claims.Date_Claim_Made, COUNT(Payments.Settlement_ID) AS settlement_count FROM Claims JOIN Settlements ON Claims.Claim_ID = Settlements.Claim_ID JOIN Payments ON Settlements.Settlement_ID = Payments.Settlement_ID GROUP BY Claims.Claim_ID, Claims.Date_Claim_Made ORDER BY settlement_count DESC LIMIT 1",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-a68cce7600203868",
+    "db_id": "small_bank_1",
+    "question": "What are the names, checking balances, and savings balances of customers, ordered by the total of checking and savings balances descending?",
+    "ordered": true,
+    "draft": "SELECT name, checking.balance, savings.balance\nFROM ACCOUNTS\nJOIN SAVINGS ON ACCOUNTS.custid = SAVINGS.custid\nJOIN CHECKING ON ACCOUNTS.custid = CHECKING.custid\nORDER BY checking.balance + savings.balance DESC;",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T2.balance ,  T3.balance ,  T1.name FROM accounts AS T1 JOIN checking AS T2 ON T1.custid  =  T2.custid JOIN savings AS T3 ON T1.custid  =  T3.custid ORDER BY T2.balance + T3.balance DESC",
+    "unique_hints": [
+      {
+        "sql": "SELECT ACCOUNTS.name, CHECKING.balance, SAVINGS.balance FROM ACCOUNTS JOIN CHECKING ON ACCOUNTS.custid = CHECKING.custid JOIN SAVINGS ON ACCOUNTS.custid = SAVINGS.custid ORDER BY CHECKING.balance + SAVINGS.balance DESC",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-31fe8ebdf0d79280",
+    "db_id": "phone_1",
+    "question": "How many models do not have the wifi function?",
+    "ordered": false,
+    "draft": "SELECT COUNT(*) \nFROM phone\nWHERE WiFi = 'No';",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT count(*) FROM chip_model WHERE wifi  =  'No'",
+    "unique_hints": [
+      {
+        "sql": "SELECT COUNT(*) FROM phone LEFT JOIN chip_model ON phone.chip_model = chip_model.Model_name WHERE chip_model.WiFi <> 'Yes'",
+        "votes": 2,
+        "err": "wrong:values_or_order",
+        "pub": false
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM phone LEFT JOIN chip_model ON phone.chip_model = chip_model.Model_name WHERE chip_model.WiFi IS NULL",
+        "votes": 1,
+        "err": "wrong:values_or_order",
+        "pub": false
+      },
+      {
+        "sql": "SELECT COUNT(*) FROM phone AS p LEFT JOIN chip_model AS c ON p.chip_model = c.Model_name WHERE c.WiFi <> 'Yes'",
+        "votes": 1,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-069336f0e8c52eef",
+    "db_id": "scientist_1",
+    "question": "Find the number of projects which each scientist is working on and scientist's name.",
+    "ordered": false,
+    "draft": "SELECT Scientists.Name, COUNT(Projects.Code) AS ProjectCount\nFROM AssignedTo\nJOIN Projects ON AssignedTo.Project = Projects.Code\nJOIN Scientists ON AssignedTo.Scientist = Scientists.SSN\nGROUP BY Scientists.Name;",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT count(*) ,  T1.name FROM scientists AS T1 JOIN assignedto AS T2 ON T1.ssn  =  T2.scientist GROUP BY T1.name",
+    "unique_hints": [
+      {
+        "sql": "SELECT Scientists.Name, COUNT(Projects.Code) AS ProjectCount FROM AssignedTo JOIN Projects ON AssignedTo.Project = Projects.Code JOIN Scientists ON AssignedTo.Scientist = Scientists.SSN GROUP BY Scientists.SSN",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-855a9ae761763180",
+    "db_id": "mountain_photos",
+    "question": "What are the names of photos taken with the lens brand 'Sigma' or 'Olympus'?",
+    "ordered": false,
+    "draft": "SELECT photos.name\nFROM photos\nJOIN camera_lens ON photos.camera_lens_id = camera_lens.id\nWHERE camera_lens.brand IN ('Sigma', 'Olympus');",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T1.name FROM camera_lens AS T1 JOIN photos AS T2 ON T2.camera_lens_id  =  T1.id WHERE T1.brand  =  'Sigma' OR T1.brand  =  'Olympus'",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT photos.name FROM photos JOIN camera_lens ON photos.camera_lens_id = camera_lens.id WHERE camera_lens.brand IN ('Sigma', 'Olympus')",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-3e422a58e233bf0a",
+    "db_id": "student_assessment",
+    "question": "which course has most number of registered students?",
+    "ordered": true,
+    "draft": "SELECT Courses.course_name, COUNT(Student_Course_Attendance.student_id) AS num_registered_students\nFROM Courses\nJOIN Student_Course_Attendance ON Courses.course_id = Student_Course_Attendance.course_id\nGROUP BY Courses.course_name\nORDER BY num_registered_students DESC;",
+    "draft_err": "wrong:col_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T1.course_name FROM courses AS T1 JOIN student_course_registrations AS T2 ON T1.course_id = T2.course_Id GROUP BY T1.course_id ORDER BY count(*) DESC LIMIT 1",
+    "unique_hints": [
+      {
+        "sql": "SELECT Courses.course_name, COUNT(Student_Course_Registrations.student_id) AS num_registered_students FROM Courses JOIN Student_Course_Registrations ON Courses.course_id = Student_Course_Registrations.course_id GROUP BY Courses.course_name ORDER BY num_registered_students DESC LIMIT 1",
+        "votes": 4,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-7f835a79aaf6ce93",
+    "db_id": "musical",
+    "question": "What are the characters of actors in descending order of age?",
+    "ordered": true,
+    "draft": "SELECT Character, age\nFROM actor\nORDER BY age DESC;",
+    "draft_err": "wrong:col_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT Character FROM actor ORDER BY age DESC",
+    "unique_hints": [
+      {
+        "sql": "SELECT Character, age FROM actor ORDER BY age DESC",
+        "votes": 4,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-46f94cd164fe4530",
+    "db_id": "solvency_ii",
+    "question": "Show the names of products that are in at least two events in ascending alphabetical order of product name.",
+    "ordered": true,
+    "draft": "SELECT Product_Name\nFROM Products_in_Events\nWHERE Event_ID IN (\n    SELECT Event_ID\n    FROM Events\n    JOIN Parties_in_Events ON Events.Event_ID = Parties_in_Events.Event_ID\n    JOIN Parties ON Parties.Party_ID = Parties_in_Events.Party_ID\n    GROUP BY Event_ID\n    HAVING Event_ID IN (\n        SELECT Event_ID\n        FROM Events\n        JOIN Products_in_Events ON Events.Event_ID = Products_in_Events.Event_ID\n        GROUP BY Event_ID\n        HAVING Event_ID IN (\n            SELECT Event_ID\n            FROM Events\n            JOIN Products_in_Events ON Events.Event_ID = Products_in_Events.Event_ID\n            GROUP BY Event_ID\n            HAVING Event_ID IN (\n                SELECT Event_ID\n                FROM Events\n                JOIN Products_in_Events ON Events.Event_ID = Products_in_Events.Event_ID\n                GROUP BY Event_ID\n                HAVING Event_ID IN (\n                    SELECT Event_ID\n                    FROM Events\n                    JOIN Products_in_Events ON Events.Event_ID = Products_in_Events.Event_ID\n                    GROUP BY Event_ID\n                    HAVING Event_ID IN (\n                        SELECT Event_ID\n                        FROM Events\n                        JOIN Products_in_Events ON Events.Event_ID = Products_in_Events.Event_ID\n                        GROUP BY Event_ID\n                        HAVING Event_ID IN (\n                            SELECT Event_ID\n                            FROM Events\n                            JOIN Products_in_Events ON Events.Event_ID = Products_in_Events.Event_ID\n                            GROUP BY Event_ID\n                            HAVING Event_ID IN (\n                                SELECT Event_ID\n                                FROM Events\n                                JOIN Products_in_Events ON Events.Event_ID = Products_in_Events.Event_ID\n                                GROUP BY Event_ID\n                                HAVING Event_ID IN (\n                                    SELECT Event_ID\n                                    FROM Events\n                                    JOIN Products_in_Events ON Events.Event_ID = Products_in_Events.Event_ID\n                                    GROUP",
+    "draft_err": "err:syntax",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T1.Product_Name FROM Products AS T1 JOIN Products_in_Events AS T2 ON T1.Product_ID  =  T2.Product_ID GROUP BY T1.Product_Name HAVING COUNT(*)  >=  2 ORDER BY T1.Product_Name",
+    "unique_hints": [
+      {
+        "sql": "SELECT p.Product_Name FROM Products AS p JOIN Products_in_Events AS pie ON p.Product_ID = pie.Product_ID GROUP BY p.Product_ID HAVING COUNT(DISTINCT pie.Event_ID) >= 2 ORDER BY p.Product_Name ASC",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-605f52af5a5941d3",
+    "db_id": "film_rank",
+    "question": "What are the names of studios that have produced films with both Nicholas Meyer and Walter Hill?",
+    "ordered": false,
+    "draft": "SELECT film.Film_ID, film.Title, film.Studio\nFROM film\nJOIN film_market_estimation ON film.Film_ID = film_market_estimation.Film_ID\nWHERE film.Studio IS NOT NULL AND film.Film_ID IN (\n    SELECT Film_ID\n    FROM film\n    JOIN film_market_estimation ON film.Film_ID = film_market_estimation.Film_ID\n    WHERE film.Film_ID IN (\n        SELECT Film_ID\n        FROM film\n        JOIN film_market_estimation ON film.Film_ID = film_market_estimation.Film_ID\n        WHERE film.Film_ID IN (\n            SELECT Film_ID\n            FROM film\n            JOIN film_market_estimation ON film.Film_ID = film_market_estimation.Film_ID\n            WHERE film.Film_ID IN (\n                SELECT Film_ID\n                FROM film\n                JOIN film_market_estimation ON film.Film_ID = film_market_estimation.Film_ID\n                WHERE film.Film_ID IN (\n                    SELECT Film_ID\n                    FROM film\n                    JOIN film_market_estimation ON film.Film_ID = film_market_estimation.Film_ID\n                    WHERE film.Film_ID IN (\n                        SELECT Film_ID\n                        FROM film\n                        JOIN film_market_estimation ON film.Film_ID = film_market_estimation.Film_ID\n                        WHERE film.Film_ID IN (\n                            SELECT Film_ID\n                            FROM film\n                            JOIN film_market_estimation ON film.Film_ID = film_market_estimation.Film_ID\n                            WHERE film.Film_ID IN (\n                                SELECT Film_ID\n                                FROM film\n                                JOIN film_market_estimation ON film.Film_ID = film_market_estimation.Film_ID\n                                WHERE film.Film_ID IN (\n                                    SELECT Film_ID\n                                    FROM film\n                                    JOIN film_market_estimation ON film.Film_ID = film_market_estimation.Film_ID\n                                    WHERE film.Film_ID IN",
+    "draft_err": "err:syntax",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT Studio FROM film WHERE Director  =  \"Nicholas Meyer\" INTERSECT SELECT Studio FROM film WHERE Director  =  \"Walter Hill\"",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT film.Studio FROM film JOIN film_market_estimation ON film.Film_ID = film_market_estimation.Film_ID WHERE film.Director IN ('Nicholas Meyer', 'Walter Hill')",
+        "votes": 3,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      },
+      {
+        "sql": "SELECT DISTINCT film.Studio FROM film JOIN film_market_estimation ON film.Film_ID = film_market_estimation.Film_ID WHERE film.Director = 'Nicholas Meyer' AND film.Film_ID IN (SELECT Film_ID FROM film JOIN film_market_estimation ON film.Film_ID = film_market_estimation.Film_ID WHERE film.Director = 'Walter Hill')",
+        "votes": 1,
+        "err": "err:ambiguous_col",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-1a1ca6ce36878e21",
+    "db_id": "party_host",
+    "question": "What are the name and the nationality of the host of the highest age?",
+    "ordered": true,
+    "draft": "SELECT host.Name, host.Nationality\nFROM host\nWHERE host.Age = (\n    SELECT MAX(host.Age)\n    FROM host\n) AND host.Host_ID IN (\n    SELECT host.Host_ID\n    FROM host\n    JOIN party_host ON host.Host_ID = party_host.Host_ID\n    GROUP BY host.Host_ID\n    ORDER BY party_host.Is_Main_in_Charge = TRUE\n    LIMIT 1\n);",
+    "draft_err": "wrong:empty_when_nonempty",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT Name ,  Nationality FROM HOST ORDER BY Age DESC LIMIT 1",
+    "unique_hints": [
+      {
+        "sql": "SELECT host.Name, host.Nationality FROM host JOIN party_host ON host.Host_ID = party_host.Host_ID WHERE host.Age = (SELECT MAX(Age) FROM host) ORDER BY party_host.Is_Main_in_Charge DESC LIMIT 1",
+        "votes": 3,
+        "err": "pub_pass",
+        "pub": true
+      },
+      {
+        "sql": "SELECT h.Name, h.Nationality FROM host AS h JOIN party_host AS ph ON h.Host_ID = ph.Host_ID WHERE h.Age = (SELECT MAX(Age) FROM host) ORDER BY ph.Is_Main_in_Charge DESC LIMIT 1",
+        "votes": 1,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-14056f233609c04f",
+    "db_id": "train_station",
+    "question": "Show the station name with greatest number of trains.",
+    "ordered": true,
+    "draft": "SELECT station.Name\nFROM station\nJOIN train ON station.Station_ID = train.Train_ID\nWHERE train.Service = 'Main' AND station.Number_of_Platforms = (SELECT MAX(station.Number_of_Platforms) FROM station);",
+    "draft_err": "wrong:empty_when_nonempty",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T2.name FROM train_station AS T1 JOIN station AS T2 ON T1.station_id  =  T2.station_id GROUP BY T1.station_id ORDER BY count(*) DESC LIMIT 1",
+    "unique_hints": [
+      {
+        "sql": "SELECT station.Name FROM station JOIN train_station ON station.Station_ID = train_station.Station_ID GROUP BY station.Name ORDER BY COUNT(DISTINCT train_station.Train_ID) DESC LIMIT 1",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-a92390b55ea9e8f0",
+    "db_id": "flight_1",
+    "question": "Which destination has least number of flights?",
+    "ordered": true,
+    "draft": "SELECT destination, COUNT(*) AS num_flights\nFROM flight\nGROUP BY destination\nHAVING COUNT(*) = (SELECT COUNT(*) FROM flight)\nORDER BY destination ASC;",
+    "draft_err": "wrong:col_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT destination FROM Flight GROUP BY destination ORDER BY count(*) LIMIT 1",
+    "unique_hints": [
+      {
+        "sql": "SELECT destination, COUNT(*) AS num_flights FROM flight GROUP BY destination HAVING COUNT(*) = (SELECT MIN(flight_count) FROM (SELECT COUNT(*) AS flight_count FROM flight GROUP BY destination))",
+        "votes": 3,
+        "err": "wrong:col_count",
+        "pub": false
+      },
+      {
+        "sql": "SELECT destination, COUNT(*) AS num_flights FROM flight GROUP BY destination HAVING COUNT(*) = (SELECT MIN(cnt) FROM (SELECT COUNT(*) AS cnt FROM flight GROUP BY destination) AS sub)",
+        "votes": 1,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-d656b09ec4cfd02f",
+    "db_id": "flight_4",
+    "question": "What is the number of airports per country, ordered from most to least?",
+    "ordered": true,
+    "draft": "SELECT country, COUNT(*) AS count\nFROM airlines\nJOIN airports ON airlines.alid = airports.alid\nGROUP BY country\nORDER BY count DESC;",
+    "draft_err": "err:ambiguous_col",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT count(*) ,  country FROM airports GROUP BY country ORDER BY count(*) DESC",
+    "unique_hints": [
+      {
+        "sql": "SELECT country, COUNT(*) AS count FROM airports GROUP BY country ORDER BY count DESC",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-cd9f1f2e76a43a5f",
+    "db_id": "college_2",
+    "question": "Find the names of all instructors whose salary is greater than the salary of all instructors in the Biology department.",
+    "ordered": false,
+    "draft": "SELECT i.name\nFROM instructor i\nWHERE i.salary > (SELECT salary FROM instructor WHERE i.dept_name = 'Biology');",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT name FROM instructor WHERE salary  >  (SELECT max(salary) FROM instructor WHERE dept_name  =  'Biology')",
+    "unique_hints": [
+      {
+        "sql": "SELECT i.name FROM instructor AS i WHERE i.salary > ALL (SELECT salary FROM instructor WHERE dept_name = 'Biology')",
+        "votes": 4,
+        "err": "err:syntax",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-e384f9615914cc71",
+    "db_id": "hospital_1",
+    "question": "Which physicians are trained in procedures that are more expensive than 5000?",
+    "ordered": false,
+    "draft": "SELECT Physician.Name\nFROM Physician\nJOIN Prescribes ON Physician.EmployeeID = Prescribes.Physician\nJOIN Procedures ON Prescribes.Patient = Procedures.Code\nWHERE Procedures.Cost > 5000;",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": true,
+    "gold_sql": "SELECT T1.name FROM physician AS T1 JOIN trained_in AS T2 ON T1.employeeid  =  T2.physician JOIN procedures AS T3 ON T3.code  =  T2.treatment WHERE T3.cost  >  5000",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT Physician.Name FROM Physician JOIN Trained_In ON Physician.EmployeeID = Trained_In.Physician JOIN Procedures ON Trained_In.Treatment = Procedures.Code WHERE Procedures.Cost > 5000",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-d677270382049598",
+    "db_id": "soccer_2",
+    "question": "How many states that have some college students playing in the mid position but not in the goalie position.",
+    "ordered": false,
+    "draft": "SELECT COUNT(DISTINCT College.state) AS state_count\nFROM College\nJOIN Tryout ON College.cName = Tryout.cName\nWHERE Tryout.pPos = 'Mid' AND Tryout.pPos != 'Goalie';",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT COUNT(*) FROM (SELECT T1.state FROM college AS T1 JOIN tryout AS T2 ON T1.cName  =  T2.cName WHERE T2.pPos  =  'mid' EXCEPT SELECT T1.state FROM college AS T1 JOIN tryout AS T2 ON T1.cName  =  T2.cName WHERE T2.pPos  =  'goalie')",
+    "unique_hints": [
+      {
+        "sql": "SELECT COUNT(DISTINCT College.state) AS state_count FROM College JOIN Tryout ON College.cName = Tryout.cName WHERE Tryout.pPos = 'Mid' AND NOT College.cName IN (SELECT DISTINCT cName FROM Tryout WHERE pPos = 'Goalie')",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-9d3553bf282c2ec9",
+    "db_id": "college_1",
+    "question": "How many classes exist for each school?",
+    "ordered": false,
+    "draft": "SELECT \n    DEPT_CODE,\n    COUNT(ENROLL.STU_NUM) AS number_of_classes_per_school\nFROM \n    COURSE\nJOIN \n    ENROLL ON COURSE.CRS_CODE = ENROLL.CLASS_CODE\nJOIN \n    STUDENT ON ENROLL.STU_NUM = STUDENT.STU_NUM\nJOIN \n    DEPARTMENT ON STUDENT.DEPT_CODE = DEPARTMENT.DEPT_CODE\nGROUP BY \n    DEPT_CODE;",
+    "draft_err": "err:ambiguous_col",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT count(*) ,  T3.school_code FROM CLASS AS T1 JOIN course AS T2 ON T1.crs_code  =  T2.crs_code JOIN department AS T3 ON T2.dept_code  =  T3.dept_code GROUP BY T3.school_code",
+    "unique_hints": [
+      {
+        "sql": "SELECT DEPARTMENT.SCHOOL_CODE, COUNT(CLASS.CLASS_CODE) AS number_of_classes_per_school FROM CLASS JOIN COURSE ON CLASS.CRS_CODE = COURSE.CRS_CODE JOIN DEPARTMENT ON COURSE.DEPT_CODE = DEPARTMENT.DEPT_CODE GROUP BY DEPARTMENT.SCHOOL_CODE",
+        "votes": 1,
+        "err": "pub_pass",
+        "pub": true
+      },
+      {
+        "sql": "SELECT DEPARTMENT.SCHOOL_CODE, COUNT(DISTINCT CLASS.CLASS_CODE) AS number_of_classes_per_school FROM CLASS JOIN COURSE ON CLASS.CRS_CODE = COURSE.CRS_CODE JOIN DEPARTMENT ON COURSE.DEPT_CODE = DEPARTMENT.DEPT_CODE GROUP BY DEPARTMENT.SCHOOL_CODE",
+        "votes": 1,
+        "err": "pub_pass",
+        "pub": true
+      },
+      {
+        "sql": "SELECT DEPARTMENT.SCHOOL_CODE, COUNT(CLASS.CLASS_CODE) AS count_of_classes FROM CLASS JOIN COURSE ON CLASS.CRS_CODE = COURSE.CRS_CODE JOIN DEPARTMENT ON COURSE.DEPT_CODE = DEPARTMENT.DEPT_CODE GROUP BY DEPARTMENT.SCHOOL_CODE",
+        "votes": 1,
+        "err": "pub_pass",
+        "pub": true
+      },
+      {
+        "sql": "SELECT DEPARTMENT.SCHOOL_CODE, COUNT(CLASS.CLASS_CODE) AS number_of_classes_per_school FROM CLASS JOIN DEPARTMENT ON CLASS.CRS_CODE = DEPARTMENT.DEPT_CODE GROUP BY DEPARTMENT.SCHOOL_CODE",
+        "votes": 1,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-8346752aee4d7d6b",
+    "db_id": "county_public_safety",
+    "question": "What are the case burdens of counties, ordered descending by population?",
+    "ordered": true,
+    "draft": "SELECT County_ID, Population, Case_burden\nFROM county_public_safety\nORDER BY Population DESC;",
+    "draft_err": "wrong:col_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT Case_burden FROM county_public_safety ORDER BY Population DESC",
+    "unique_hints": [
+      {
+        "sql": "SELECT c.County_ID, c.Population, c.Case_burden FROM county_public_safety AS c ORDER BY c.Population DESC",
+        "votes": 3,
+        "err": "wrong:col_count",
+        "pub": false
+      },
+      {
+        "sql": "SELECT County_ID, Population, Case_burden FROM county_public_safety ORDER BY Population DESC",
+        "votes": 1,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-124cfda5f578162f",
+    "db_id": "tracking_share_transactions",
+    "question": "What are the details of the lots which are not used in any transactions?",
+    "ordered": false,
+    "draft": "SELECT Lots.lot_details\nFROM Lots\nWHERE lot_id NOT IN (\n    SELECT lot_id\n    FROM Transactions\n    WHERE transaction_type_code = 'unknown' OR transaction_type_code IS NULL\n)",
+    "draft_err": "wrong:row_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT lot_details FROM Lots EXCEPT SELECT T1.lot_details FROM Lots AS T1 JOIN transactions_lots AS T2 ON T1.lot_id  =  T2.lot_id",
+    "unique_hints": [
+      {
+        "sql": "SELECT Lots.lot_details FROM Lots LEFT JOIN Transactions_Lots ON Lots.lot_id = Transactions_Lots.lot_id WHERE Transactions_Lots.transaction_id IS NULL",
+        "votes": 4,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-b6fb576f42735a4b",
+    "db_id": "chinook_1",
+    "question": "How many tracks belong to rock genre?",
+    "ordered": false,
+    "draft": "SELECT COUNT(*) AS total_tracks\nFROM Track\nWHERE GenreId IN (\n    SELECT GenreId\n    FROM Genre\n    WHERE Name = 'rock'\n);",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT COUNT(*) FROM GENRE AS T1 JOIN TRACK AS T2 ON T1.GenreId  =  T2.GenreId WHERE T1.Name  =  \"Rock\"",
+    "unique_hints": [
+      {
+        "sql": "SELECT COUNT(*) AS total_tracks FROM Track JOIN Genre ON Track.GenreId = Genre.GenreId WHERE Genre.Name = 'rock'",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-a99d30ffa165b095",
+    "db_id": "network_2",
+    "question": "Find the name and age of all males in order of their age.",
+    "ordered": true,
+    "draft": "SELECT name, age\nFROM Person\nWHERE gender = 'Male'\nORDER BY age ASC;",
+    "draft_err": "wrong:col_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT name FROM Person WHERE gender  =  'male' ORDER BY age",
+    "unique_hints": [
+      {
+        "sql": "SELECT name, age FROM Person WHERE gender = 'Male' ORDER BY age ASC",
+        "votes": 4,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-4f5b130901d31075",
+    "db_id": "customers_and_addresses",
+    "question": "How many types of products have Rodrick Heaney bought in total?",
+    "ordered": false,
+    "draft": "SELECT COUNT(DISTINCT address_type) AS product_types\nFROM Customer_Orders\nJOIN Customer_Addresses ON Customer_Orders.customer_id = Customer_Addresses.address_id\nJOIN Customers ON Customer_Addresses.customer_id = Customers.customer_id\nWHERE customer_name = 'Rodrick Heaney';",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT count(DISTINCT t3.product_id) FROM customers AS t1 JOIN customer_orders AS t2 ON t1.customer_id  =  t2.customer_id JOIN order_items AS t3 ON t2.order_id  =  t3.order_id WHERE t1.customer_name  =  \"Rodrick Heaney\"",
+    "unique_hints": [
+      {
+        "sql": "SELECT COUNT(DISTINCT t2.product_id) AS product_types FROM Customers AS t1 JOIN Customer_Orders AS t2 ON t1.customer_id = t2.customer_id JOIN Order_Items AS t3 ON t2.order_id = t3.order_id WHERE t1.customer_name = 'Rodrick Heaney'",
+        "votes": 1,
+        "err": "err:no_such_column",
+        "pub": false
+      },
+      {
+        "sql": "SELECT COUNT(DISTINCT t2.product_id) AS product_types FROM Customers AS t1 JOIN Customer_Orders AS t2 ON t1.customer_id = t2.customer_id WHERE t1.customer_name = 'Rodrick Heaney'",
+        "votes": 3,
+        "err": "err:no_such_column",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-45d66b4045acfcab",
+    "db_id": "ship_1",
+    "question": "What are the average and minimum age of captains in different class?",
+    "ordered": false,
+    "draft": "SELECT Class, AVG(age), MIN(age)\nFROM captain\nGROUP BY Class;",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT avg(age) ,  min(age) ,  CLASS FROM captain GROUP BY CLASS",
+    "unique_hints": [
+      {
+        "sql": "SELECT Class, AVG(CAST(age AS REAL)) AS avg_age, MIN(CAST(age AS REAL)) AS min_age FROM captain GROUP BY Class",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-2b14d66b7b30cb1d",
+    "db_id": "news_report",
+    "question": "Show the names of journalists and the names of the events they reported in ascending order",
+    "ordered": true,
+    "draft": "SELECT journalist.Name, event.Name\nFROM journalist\nJOIN news_report ON journalist.journalist_ID = news_report.journalist_ID\nJOIN event ON news_report.Event_ID = event.Event_ID\nORDER BY Name ASC;",
+    "draft_err": "err:ambiguous_col",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T3.Name ,  T2.Name FROM news_report AS T1 JOIN event AS T2 ON T1.Event_ID  =  T2.Event_ID JOIN journalist AS T3 ON T1.journalist_ID  =  T3.journalist_ID ORDER BY T2.Event_Attendance ASC",
+    "unique_hints": [
+      {
+        "sql": "SELECT journalist.Name AS JournalistName, event.Name AS EventName FROM journalist JOIN news_report ON journalist.journalist_ID = news_report.journalist_ID JOIN event ON news_report.Event_ID = event.Event_ID ORDER BY journalist.Name ASC",
+        "votes": 1,
+        "err": "pub_pass",
+        "pub": true
+      },
+      {
+        "sql": "SELECT journalist.Name AS Journalist_Name, event.Name AS Event_Name FROM journalist JOIN news_report ON journalist.journalist_ID = news_report.journalist_ID JOIN event ON news_report.Event_ID = event.Event_ID ORDER BY journalist.Name ASC",
+        "votes": 3,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-8a4643fe5a0c3589",
+    "db_id": "tracking_orders",
+    "question": "Find the names of the customers who have order status both \"On Road\" and \"Shipped\".",
+    "ordered": false,
+    "draft": "SELECT Customers.customer_name\nFROM Customers\nJOIN Orders ON Customers.customer_id = Orders.customer_id\nJOIN Order_Items ON Orders.order_id = Order_Items.order_id\nJOIN Invoices ON Order_Items.order_id = Invoices.invoice_number\nJOIN Shipments ON Orders.order_id = Shipments.order_id\nWHERE Order_Items.order_item_status = 'On Road' AND Order_Items.order_item_status = 'Shipped';",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T1.customer_name FROM customers AS T1 JOIN orders AS T2 ON T1.customer_id = T2.customer_id WHERE T2.order_status = \"On Road\" INTERSECT SELECT T1.customer_name FROM customers AS T1 JOIN orders AS T2 ON T1.customer_id = T2.customer_id WHERE T2.order_status = \"Shipped\"",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT Customers.customer_name FROM Customers JOIN Orders ON Customers.customer_id = Orders.customer_id WHERE Orders.order_status = 'On Road' AND EXISTS(SELECT 1 FROM Order_Items WHERE Order_Items.order_id = Orders.order_id AND Order_Items.order_item_status = 'Shipped')",
+        "votes": 3,
+        "err": "pub_pass",
+        "pub": true
+      },
+      {
+        "sql": "SELECT DISTINCT Customers.customer_name FROM Customers JOIN Orders ON Customers.customer_id = Orders.customer_id WHERE Orders.order_status = 'On Road' AND Orders.order_status = 'Shipped'",
+        "votes": 1,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-f11f91817ee4e21f",
+    "db_id": "cre_Drama_Workshop_Groups",
+    "question": "List the email addresses of the drama workshop groups located in Alaska state.",
+    "ordered": false,
+    "draft": "SELECT Clients.Customer_Email_Address\nFROM Clients\nJOIN Addresses ON Clients.Address_ID = Addresses.Address_ID\nJOIN Drama_Workshop_Groups ON Addresses.Address_ID = Drama_Workshop_Groups.Address_ID\nWHERE Drama_Workshop_Groups.State_County = 'Alaska';",
+    "draft_err": "err:no_such_column",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T2.Store_Email_Address FROM Addresses AS T1 JOIN Drama_Workshop_Groups AS T2 ON T1.Address_ID  =  T2.Address_ID WHERE T1.State_County  =  \"Alaska\"",
+    "unique_hints": [
+      {
+        "sql": "SELECT Stores.Store_Email_Address FROM Stores JOIN Addresses ON Stores.Address_ID = Addresses.Address_ID JOIN Drama_Workshop_Groups ON Stores.Address_ID = Drama_Workshop_Groups.Address_ID WHERE Addresses.State_County = 'Alaska'",
+        "votes": 3,
+        "err": "pub_pass",
+        "pub": true
+      },
+      {
+        "sql": "SELECT Stores.Store_Email_Address FROM Stores JOIN Addresses ON Stores.Address_ID = Addresses.Address_ID WHERE Addresses.State_County = 'Alaska'",
+        "votes": 1,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-51950b86af56b224",
+    "db_id": "debate",
+    "question": "Show the names of people, and dates and venues of debates they are on the affirmative side.",
+    "ordered": false,
+    "draft": "SELECT people.Name, debate.Date, debate.Venue\nFROM people\nJOIN debate_people ON people.People_ID = debate_people.People_ID\nWHERE debate_people.If_Affirmative_Win = true;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T3.Name ,  T2.Date ,  T2.Venue FROM debate_people AS T1 JOIN debate AS T2 ON T1.Debate_ID  =  T2.Debate_ID JOIN people AS T3 ON T1.Affirmative  =  T3.People_ID",
+    "unique_hints": [
+      {
+        "sql": "SELECT people.Name, debate.Date, debate.Venue FROM people JOIN debate_people ON people.People_ID = debate_people.Affirmative JOIN debate ON debate_people.Debate_ID = debate.Debate_ID WHERE debate_people.If_Affirmative_Win = TRUE",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-92b07ee055b85bb7",
+    "db_id": "manufacturer",
+    "question": "what is the average number of factories and maximum number of shops for manufacturers that opened before 1990.",
+    "ordered": false,
+    "draft": "SELECT AVG(Num_of_Factories), MAX(Num_of_Shops)\nFROM manufacturer\nWHERE Open_Year < '1990';",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT max(num_of_shops) ,  avg(Num_of_Factories) FROM manufacturer WHERE open_year  <  1990",
+    "unique_hints": [
+      {
+        "sql": "SELECT AVG(Num_of_Factories) AS avg_factories, MAX(Num_of_Shops) AS max_shops FROM manufacturer WHERE Open_Year < 1990",
+        "votes": 2,
+        "err": "wrong:values_or_order",
+        "pub": false
+      },
+      {
+        "sql": "SELECT AVG(Num_of_Factories), MAX(Num_of_Shops) FROM manufacturer WHERE Open_Year < 1990",
+        "votes": 2,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-a0f8d4e375bd5ac6",
+    "db_id": "election",
+    "question": "For each party, return the name of the party and the number of delegates from that party.",
+    "ordered": false,
+    "draft": "SELECT party.Party, COUNT(party.Party_ID) AS delegate_count\nFROM party\nJOIN election ON party.Party_ID = election.Party\nGROUP BY party.Party;",
+    "draft_err": "wrong:row_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T2.Party ,  COUNT(*) FROM election AS T1 JOIN party AS T2 ON T1.Party  =  T2.Party_ID GROUP BY T1.Party",
+    "unique_hints": [
+      {
+        "sql": "SELECT party.Party, COUNT(election.Delegate) AS delegate_count FROM party JOIN election ON party.Party_ID = election.Party GROUP BY party.Party",
+        "votes": 4,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-fc28316bf4515a35",
+    "db_id": "coffee_shop",
+    "question": "What are the id and address of the shops which have a happy hour in May?",
+    "ordered": false,
+    "draft": "SELECT HH_ID, member.Address\nFROM happy_hour(HH_ID, Shop_ID, Month)\nJOIN happy_hour_member(HH_ID, Member_ID) ON HH_ID\nJOIN member(Member_ID) ON Member_ID\nWHERE Month = 'May';",
+    "draft_err": "err:other(operationalerror: 'happy_hour' is not a funct)",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT t1.address ,  t1.shop_id FROM shop AS t1 JOIN happy_hour AS t2 ON t1.shop_id  =  t2.shop_id WHERE MONTH  =  'May'",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT happy_hour.Shop_ID, shop.Address FROM happy_hour JOIN shop ON happy_hour.Shop_ID = shop.Shop_ID WHERE happy_hour.Month = 'May'",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-73816ebb1a368323",
+    "db_id": "farm",
+    "question": "List the most common type of Status across cities.",
+    "ordered": true,
+    "draft": "SELECT Status\nFROM city\nORDER BY Status ASC\nLIMIT 1;",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": true,
+    "gold_sql": "SELECT Status FROM city GROUP BY Status ORDER BY COUNT(*) DESC LIMIT 1",
+    "unique_hints": [
+      {
+        "sql": "SELECT Status, COUNT(*) AS Count FROM city GROUP BY Status ORDER BY Count DESC LIMIT 1",
+        "votes": 4,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-ca8f3360e9703bd4",
+    "db_id": "store_1",
+    "question": "What is the title, phone number and hire date for the employee named Nancy Edwards?",
+    "ordered": false,
+    "draft": "SELECT artists.name, employees.phone, employees.hire_date\nFROM artists\nJOIN employees ON artists.id = employees.artist_id\nWHERE employees.first_name = 'Nancy' AND employees.last_name = 'Edwards';",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT title ,  phone ,  hire_date FROM employees WHERE first_name = \"Nancy\" AND last_name = \"Edwards\";",
+    "unique_hints": [
+      {
+        "sql": "SELECT employees.first_name, employees.last_name, employees.phone, employees.hire_date FROM employees WHERE employees.first_name = 'Nancy' AND employees.last_name = 'Edwards'",
+        "votes": 4,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-afb78823ede98e59",
+    "db_id": "bike_1",
+    "question": "Find the ids and names of stations from which at least 200 trips started.",
+    "ordered": false,
+    "draft": "SELECT station.id, station.name\nFROM station\nJOIN trip ON station.id = trip.start_station_id\nWHERE bikes_available >= 200;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT start_station_id ,  start_station_name FROM trip GROUP BY start_station_name HAVING COUNT(*)  >=  200",
+    "unique_hints": [
+      {
+        "sql": "SELECT station.id, station.name FROM station JOIN trip ON station.id = trip.start_station_id GROUP BY station.id HAVING COUNT(trip.id) >= 200",
+        "votes": 3,
+        "err": "wrong:row_count",
+        "pub": false
+      },
+      {
+        "sql": "SELECT station.id, station.name FROM station JOIN trip ON station.id = trip.start_station_id GROUP BY station.id HAVING COUNT(*) >= 200",
+        "votes": 1,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-24c12ba31c45b3c1",
+    "db_id": "store_product",
+    "question": "Find products with max page size as \"A4\" or pages per minute color smaller than 5.",
+    "ordered": false,
+    "draft": "SELECT product.product_id\nFROM product\nWHERE product.dimensions = 'A4'\n  OR product.dpi < 5;",
+    "draft_err": "wrong:empty_when_nonempty",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT product FROM product WHERE max_page_size  =  \"A4\" OR pages_per_minute_color  <  5",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT product.product_id FROM product WHERE product.max_page_size = 'A4' OR product.pages_per_minute_color < 5",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-2afb362aad6d894e",
+    "db_id": "cinema",
+    "question": "Show all the locations where some cinemas were opened in both year 2010 and year 2011.",
+    "ordered": false,
+    "draft": "SELECT cinema.Location\nFROM cinema\nJOIN schedule ON cinema.Cinema_ID = schedule.Cinema_ID\nWHERE schedule.Openning_year IN (2010, 2011);",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT LOCATION FROM cinema WHERE openning_year  =  2010 INTERSECT SELECT LOCATION FROM cinema WHERE openning_year  =  2011",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT cinema.Location FROM cinema WHERE cinema.Openning_year IN (2010, 2011)",
+        "votes": 4,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-089b7c47a0376925",
+    "db_id": "insurance_policies",
+    "question": "Which claims caused more than 2 settlements or have the maximum claim value? List the date the claim was made and the claim id.",
+    "ordered": false,
+    "draft": "SELECT Claims.Claim_ID, Claims.Date_Claim_Made\nFROM Claims\nJOIN Payments ON Claims.Claim_ID = Payments.Settlement_ID\nJOIN Settlements ON Payments.Settlement_ID = Settlements.Settlement_ID\nWHERE Payments.Amount_Payment > 2\nOR Payments.Amount_Payment = (SELECT MAX(Amount_Payment) FROM Payments)\nORDER BY Claims.Date_Claim_Made;",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T1.Date_Claim_Made ,  T1.Claim_id FROM Claims AS T1 JOIN Settlements AS T2 ON T1.Claim_id  =  T2.Claim_id GROUP BY T1.Claim_id HAVING count(*)  >  2 UNION SELECT T1.Date_Claim_Made ,  T1.Claim_id FROM Claims AS T1 JOIN Settlements AS T2 ON T1.Claim_id  =  T2.Claim_id WHERE T1.Amount_Claimed  =  ( SELECT max(Amount_Claimed) FROM Claims )",
+    "unique_hints": [
+      {
+        "sql": "SELECT Claims.Claim_ID, Claims.Date_Claim_Made FROM Claims WHERE Claims.Claim_ID IN (SELECT Claim_ID FROM Settlements GROUP BY Claim_ID HAVING COUNT(*) > 2) OR Claims.Amount_Claimed = (SELECT MAX(Amount_Claimed) FROM Claims) ORDER BY Claims.Date_Claim_Made",
+        "votes": 3,
+        "err": "pub_pass",
+        "pub": true
+      },
+      {
+        "sql": "SELECT Claims.Claim_ID, Claims.Date_Claim_Made FROM Claims WHERE (SELECT COUNT(*) FROM Settlements WHERE Settlements.Claim_ID = Claims.Claim_ID) > 2 OR (SELECT MAX(Amount_Claimed) FROM Claims) = Claims.Amount_Claimed ORDER BY Claims.Date_Claim_Made",
+        "votes": 1,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-fc6553339bc9f5a3",
+    "db_id": "phone_1",
+    "question": "the names of models that launched between 2002 and 2004.",
+    "ordered": false,
+    "draft": "SELECT p.Company_name\nFROM phone p\nWHERE p.Date BETWEEN '2002-01-01' AND '2004-12-31'\n  AND p.chip_model.Model_name IN (\n    SELECT Model_name\n    FROM chip_model\n    WHERE Launch_year BETWEEN 2002 AND 2004\n  );",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT Model_name FROM chip_model WHERE Launch_year BETWEEN 2002 AND 2004;",
+    "unique_hints": [
+      {
+        "sql": "SELECT p.Hardware_Model_name FROM phone AS p JOIN chip_model AS c ON p.chip_model = c.Model_name WHERE c.Launch_year BETWEEN 2002 AND 2004",
+        "votes": 3,
+        "err": "wrong:row_count",
+        "pub": false
+      },
+      {
+        "sql": "SELECT DISTINCT p.Hardware_Model_name FROM phone AS p JOIN chip_model AS c ON p.chip_model = c.Model_name WHERE c.Launch_year BETWEEN 2002 AND 2004",
+        "votes": 1,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-df63b255e423f6da",
+    "db_id": "club_1",
+    "question": "Which club has the most members majoring in \"600\"?",
+    "ordered": true,
+    "draft": "SELECT Club.ClubID, Club.ClubName, COUNT(Member_of_club.StuID) AS total_members\nFROM Club\nJOIN Member_of_club ON Club.ClubID = Member_of_club.ClubID\nGROUP BY Club.ClubID\nHAVING COUNT(Member_of_club.StuID) > 0\nWHERE Member_of_club.Position = '600';",
+    "draft_err": "err:syntax",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT t1.clubname FROM club AS t1 JOIN member_of_club AS t2 ON t1.clubid  =  t2.clubid JOIN student AS t3 ON t2.stuid  =  t3.stuid WHERE t3.major  =  \"600\" GROUP BY t1.clubname ORDER BY count(*) DESC LIMIT 1",
+    "unique_hints": [
+      {
+        "sql": "SELECT Club.ClubID, Club.ClubName, COUNT(Member_of_club.StuID) AS total_members FROM Club JOIN Member_of_club ON Club.ClubID = Member_of_club.ClubID JOIN Student ON Member_of_club.StuID = Student.StuID WHERE Student.Major = 600 GROUP BY Club.ClubID ORDER BY total_members DESC LIMIT 1",
+        "votes": 4,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-cfa422e9315651d0",
+    "db_id": "mountain_photos",
+    "question": "What are the id and name of the photos for mountains?",
+    "ordered": false,
+    "draft": "SELECT photos.id, photos.name\nFROM photos\nJOIN camera_lens ON photos.camera_lens_id = camera_lens.id\nJOIN mountain ON photos.mountain_id = mountain.id",
+    "draft_err": "wrong:row_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T1.id ,  T1.name FROM mountain AS T1 JOIN photos AS T2 ON T1.id  =  T2.mountain_id WHERE T1.height  >  4000",
+    "unique_hints": [
+      {
+        "sql": "SELECT photos.id, photos.name FROM photos JOIN mountain ON photos.mountain_id = mountain.id",
+        "votes": 4,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-a07028ac9f8a06b5",
+    "db_id": "student_assessment",
+    "question": "Find id of the candidate who most recently accessed the course?",
+    "ordered": true,
+    "draft": "SELECT Students.student_id\nFROM Students\nJOIN Student_Course_Attendance ON Students.student_id = Student_Course_Attendance.student_id\nJOIN Student_Course_Registrations ON Student_Course_Attendance.course_id = Student_Course_Registrations.course_id\nWHERE Student_Course_Registrations.registration_date IS NOT NULL\n  AND Student_Course_Attendance.date_of_attendance IS NOT NULL\n  AND Student_Course_Attendance.date_of_attendance > Student_Course_Registrations.registration_date\nORDER BY Student_Course_Registrations.registration_date DESC\nLIMIT 1;",
+    "draft_err": "wrong:empty_when_nonempty",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT candidate_id FROM candidate_assessments ORDER BY assessment_date DESC LIMIT 1",
+    "unique_hints": [
+      {
+        "sql": "SELECT Candidates.candidate_id FROM Candidates JOIN People ON Candidates.candidate_id = People.person_id JOIN People_Addresses ON People.person_id = People_Addresses.person_id JOIN Addresses ON People_Addresses.address_id = Addresses.address_id JOIN Student_Course_Registrations ON People_Addresses.person_id = Student_Course_Registrations.student_id ORDER BY Student_Course_Registrations.registration_date DESC LIMIT 1",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-b1ceacaa0b42325a",
+    "db_id": "movie_1",
+    "question": "For each director who directed more than one movie, what are the titles and dates of release for all those movies?",
+    "ordered": false,
+    "draft": "SELECT m.title, r.ratingDate\nFROM Movie m\nJOIN Rating r ON m.mID = r.mID\nWHERE r.director IS NOT NULL\nGROUP BY m.mID, m.title, r.ratingDate\nHAVING r.director IS NOT NULL AND r.director != 'NULL'\nORDER BY m.title, r.ratingDate;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T1.title ,  T1.year FROM Movie AS T1 JOIN Movie AS T2 ON T1.director  =  T2.director WHERE T1.title != T2.title",
+    "unique_hints": [
+      {
+        "sql": "SELECT m.title, m.year FROM Movie AS m WHERE NOT m.director IS NULL GROUP BY m.director HAVING COUNT(DISTINCT m.mID) > 1 ORDER BY m.title",
+        "votes": 3,
+        "err": "wrong:row_count",
+        "pub": false
+      },
+      {
+        "sql": "SELECT m.title, m.year FROM Movie AS m JOIN (SELECT mID FROM Movie GROUP BY mID HAVING COUNT(mID) > 1) AS dir_movies ON m.mID = dir_movies.mID ORDER BY m.title, m.year",
+        "votes": 1,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-a483f0b3bb0f3c0a",
+    "db_id": "local_govt_and_lot",
+    "question": "What is the maximum number that a certain service is provided? List the service id, details and number.",
+    "ordered": true,
+    "draft": "SELECT Services.service_id, Services.service_details, COUNT(Services.service_id) AS number\nFROM Services\nJOIN Timed_Status_of_Things ON Services.service_id = Timed_Status_of_Things thing_id\nGROUP BY Services.service_id;",
+    "draft_err": "err:syntax",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T1.service_id ,  T1.service_details ,  count(*) FROM Services AS T1 JOIN Residents_Services AS T2 ON T1.service_id  =  T2.service_id GROUP BY T1.service_id ORDER BY count(*) DESC LIMIT 1",
+    "unique_hints": [
+      {
+        "sql": "SELECT Services.service_id, Services.service_details, COUNT(*) AS number FROM Services JOIN Timed_Status_of_Things ON Services.service_id = Timed_Status_of_Things.thing_id GROUP BY Services.service_id ORDER BY number DESC",
+        "votes": 4,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-831cb75f40a29430",
+    "db_id": "match_season",
+    "question": "What are the draft pick numbers and draft classes for players who play the Defender position?",
+    "ordered": false,
+    "draft": "SELECT match_season.Draft_Pick_Number, match_season.Draft_Class\nFROM match_season\nJOIN player ON match_season.Player = player.Player\nJOIN team ON match_season.Country = country.Country_id\nWHERE Position = 'Defender';",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT Draft_Pick_Number ,  Draft_Class FROM match_season WHERE POSITION  =  \"Defender\"",
+    "unique_hints": [
+      {
+        "sql": "SELECT match_season.Draft_Pick_Number, match_season.Draft_Class FROM match_season JOIN player ON match_season.Player = player.Player WHERE match_season.Position = 'Defender'",
+        "votes": 4,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-b84fb522b942b8cf",
+    "db_id": "train_station",
+    "question": "Find the names of the trains that do not pass any station located in London.",
+    "ordered": false,
+    "draft": "SELECT train.Name\nFROM train\nWHERE train.Time IS NULL OR train.Service IS NULL\nAND train.Station_ID IN (\n    SELECT Station_ID\n    FROM train_station\n    WHERE Location = 'London'\n);",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T2.name FROM train_station AS T1 JOIN train AS T2 ON T1.train_id  =  T2.train_id WHERE T1.station_id NOT IN (SELECT T4.station_id FROM train_station AS T3 JOIN station AS T4 ON T3.station_id  =  T4.station_id WHERE t4.location  =  \"London\")",
+    "unique_hints": [
+      {
+        "sql": "SELECT train.Name FROM train WHERE NOT EXISTS(SELECT 1 FROM train_station JOIN station ON train_station.Station_ID = station.Station_ID WHERE train_station.Train_ID = train.Train_ID AND station.Location = 'London')",
+        "votes": 4,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-cddc748b5b5c8790",
+    "db_id": "flight_4",
+    "question": "For the airline ids with the top 10 most routes operated, what are their names?",
+    "ordered": true,
+    "draft": "SELECT airlines.name\nFROM airlines\nWHERE airlines.alid IN (\n    SELECT alid\n    FROM routes\n    ORDER BY routes.alid DESC\n    LIMIT 10\n);",
+    "draft_err": "wrong:col_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T1.name ,  T2.alid FROM airlines AS T1 JOIN routes AS T2 ON T1.alid  =  T2.alid GROUP BY T2.alid ORDER BY count(*) DESC LIMIT 10",
+    "unique_hints": [
+      {
+        "sql": "SELECT airlines.name FROM airlines JOIN routes ON airlines.alid = routes.alid GROUP BY airlines.alid ORDER BY COUNT(*) DESC LIMIT 10",
+        "votes": 4,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-6ac5f12af6e1f380",
+    "db_id": "phone_market",
+    "question": "Show the names of phones that have total number of stocks bigger than 2000, in descending order of the total number of stocks.",
+    "ordered": true,
+    "draft": "SELECT phone.Name\nFROM phone\nJOIN phone_market ON phone.Phone_ID = phone_market.Phone_ID\nWHERE phone_market.Num_of_stock > 2000\nORDER BY phone_market.Num_of_stock DESC;",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T2.Name FROM phone_market AS T1 JOIN phone AS T2 ON T1.Phone_ID  =  T2.Phone_ID GROUP BY T2.Name HAVING sum(T1.Num_of_stock)  >=  2000 ORDER BY sum(T1.Num_of_stock) DESC",
+    "unique_hints": [
+      {
+        "sql": "SELECT phone.Name, SUM(phone_market.Num_of_stock) AS Total_Stock FROM phone JOIN phone_market ON phone.Phone_ID = phone_market.Phone_ID GROUP BY phone.Phone_ID HAVING SUM(phone_market.Num_of_stock) > 2000 ORDER BY Total_Stock DESC",
+        "votes": 4,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-e3a2b59e6efebdf8",
+    "db_id": "college_1",
+    "question": "How many professors attained either Ph.D. or Masters degrees?",
+    "ordered": false,
+    "draft": "SELECT COUNT(*) AS COUNT\nFROM ENROLL\nJOIN PROFESSOR ON ENROLL.ENROLL_GRADE = PROFESSOR.PROF_HIGH_DEGREE\nWHERE PROFESSOR.PROF_HIGH_DEGREE IN ('Ph.D.', 'Masters');",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT count(*) FROM professor WHERE prof_high_degree  =  'Ph.D.' OR prof_high_degree  =  'MA'",
+    "unique_hints": [
+      {
+        "sql": "SELECT COUNT(DISTINCT PROFESSOR.EMP_NUM) AS COUNT FROM PROFESSOR WHERE PROFESSOR.PROF_HIGH_DEGREE IN ('Ph.D.', 'Masters')",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-29c5d9be52ea3ae5",
+    "db_id": "inn_1",
+    "question": "List the type of bed and name of all traditional rooms.",
+    "ordered": false,
+    "draft": "SELECT Rooms.bedType, Rooms.roomName\nFROM Reservations\nJOIN Rooms ON Reservations.Room = Rooms.RoomId\nWHERE Rooms.bedType = 'Traditional';",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT roomName ,  bedType FROM Rooms WHERE decor = \"traditional\";",
+    "unique_hints": [
+      {
+        "sql": "SELECT Rooms.bedType, Rooms.roomName FROM Rooms WHERE Rooms.bedType = 'Traditional'",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-4133b076bc478ebc",
+    "db_id": "tracking_grants_for_research",
+    "question": "What are the staff roles of the staff who",
+    "ordered": false,
+    "draft": "SELECT Staff_Roles.role_code FROM Staff_Roles, Projects, Project_Outcomes, Research_Outcomes, Research_Staff, Staff_Roles, Projects, Project_Outcomes, Research_Outcomes, Research_Staff, Staff_Roles\nWHERE Projects.project_id = Research_Staff.project_id\n  AND Projects.project_id = Staff_Roles.project_id\n  AND Project_Outcomes.outcome_code = Research_Staff.outcome_code\n  AND Project_Outcomes.outcome_code = Staff_Roles.outcome_code\n  AND Staff_Roles.role_code = Research_Staff.role_code;",
+    "draft_err": "err:ambiguous_col",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT role_code FROM Project_Staff WHERE date_from  >  '2003-04-19 15:06:20' AND date_to  <  '2016-03-15 00:33:18'",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT Staff_Roles.role_code FROM Staff_Roles JOIN Project_Staff ON Staff_Roles.role_code = Project_Staff.role_code JOIN Research_Staff ON Project_Staff.staff_id = Research_Staff.staff_id JOIN Project_Outcomes ON Project_Staff.project_id = Project_Outcomes.project_id JOIN Research_Outcomes ON Project_Outcomes.outcome_code = Research_Outcomes.outcome_code",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-316feb5165ca7f23",
+    "db_id": "college_3",
+    "question": "Find the names of courses that have either 3 credits or 1 credit but 4 hours.",
+    "ordered": false,
+    "draft": "SELECT C.CName\nFROM Course C\nWHERE C.Credits IN (3, 1) AND C.Hours = '4';",
+    "draft_err": "wrong:empty_when_nonempty",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT CName FROM COURSE WHERE Credits  =  3 UNION SELECT CName FROM COURSE WHERE Credits  =  1 AND Hours  =  4",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT C.CName FROM Course AS C WHERE C.Credits IN (1, 3) AND C.Hours = '4'",
+        "votes": 4,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-4e6cbf10d5f51acc",
+    "db_id": "products_gen_characteristics",
+    "question": "Return the name of the characteristic that is most common across all products.",
+    "ordered": true,
+    "draft": "SELECT Characteristics.characteristic_name\nFROM Characteristics\nJOIN Product_Characteristics ON Characteristics.characteristic_id = Product_Characteristics.characteristic_id\nJOIN Products ON Product_Characteristics.product_id = Products.product_id\nGROUP BY Characteristics.characteristic_id\nORDER BY Product_Characteristics.product_characteristic_value DESC\nLIMIT 1;",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": true,
+    "gold_sql": "SELECT t3.characteristic_name FROM products AS t1 JOIN product_characteristics AS t2 ON t1.product_id  =  t2.product_id JOIN CHARACTERISTICS AS t3 ON t2.characteristic_id  =  t3.characteristic_id GROUP BY t3.characteristic_name ORDER BY count(*) DESC LIMIT 1",
+    "unique_hints": [
+      {
+        "sql": "SELECT Characteristics.characteristic_name FROM Characteristics JOIN Product_Characteristics ON Characteristics.characteristic_id = Product_Characteristics.characteristic_id GROUP BY Characteristics.characteristic_id ORDER BY COUNT(DISTINCT Product_Characteristics.product_id) DESC LIMIT 1",
+        "votes": 3,
+        "err": "pub_pass",
+        "pub": true
+      },
+      {
+        "sql": "SELECT Characteristics.characteristic_name FROM Characteristics JOIN Product_Characteristics ON Characteristics.characteristic_id = Product_Characteristics.characteristic_id GROUP BY Characteristics.characteristic_id ORDER BY COUNT(Product_Characteristics.product_id) DESC LIMIT 1",
+        "votes": 1,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-8b6f0263e1c272ab",
+    "db_id": "railway",
+    "question": "Show the countries that have managers of age above 50 or below 46.",
+    "ordered": false,
+    "draft": "SELECT manager.Country\nFROM manager\nJOIN railway_manage ON manager.Manager_ID = railway_manage.Manager_ID\nWHERE manager.Age > 50 OR manager.Age < 46;",
+    "draft_err": "wrong:empty_when_nonempty",
+    "dh_pub": true,
+    "ast_fixed": true,
+    "gold_sql": "SELECT Country FROM manager WHERE Age  >  50 OR Age  <  46",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT manager.Country FROM manager WHERE manager.Age > 50 OR manager.Age < 46",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-da560b6b7a0924aa",
+    "db_id": "music_4",
+    "question": "What are the songs in volumes that have resulted in a nomination at music festivals?",
+    "ordered": false,
+    "draft": "SELECT volume.Song\nFROM volume\nJOIN artist ON volume.Artist_ID = artist.Artist_ID\nJOIN music_festival ON volume.Volume_ID = music_festival.Volume_ID\nWHERE music_festival.Result = 'Nomination';",
+    "draft_err": "err:no_such_column",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T2.Song FROM music_festival AS T1 JOIN volume AS T2 ON T1.Volume  =  T2.Volume_ID WHERE T1.Result  =  \"Nominated\"",
+    "unique_hints": [
+      {
+        "sql": "SELECT volume.Song FROM volume JOIN music_festival ON volume.Volume_ID = music_festival.Volume_ID WHERE music_festival.Result = 'Nomination'",
+        "votes": 3,
+        "err": "err:no_such_column",
+        "pub": false
+      },
+      {
+        "sql": "SELECT volume.Song FROM volume JOIN music_festival ON volume.Volume_ID = music_festival.ID WHERE music_festival.Result = 'Nomination'",
+        "votes": 1,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-3bfff205529365be",
+    "db_id": "customers_and_addresses",
+    "question": "For which countries are there more than four distinct addresses listed?",
+    "ordered": false,
+    "draft": "SELECT country\nFROM Customers\nWHERE country IN (\n    SELECT country\n    FROM Customers\n    GROUP BY country\n    HAVING COUNT(*) > 4\n);",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT country FROM addresses GROUP BY country HAVING count(address_id)  >  4",
+    "unique_hints": [
+      {
+        "sql": "SELECT a.country FROM Addresses AS a JOIN Customer_Addresses AS ca ON a.address_id = ca.address_id GROUP BY a.country HAVING COUNT(DISTINCT ca.address_id) > 4",
+        "votes": 4,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-169abfa716d27747",
+    "db_id": "ship_1",
+    "question": "What are the ranks of captains that are both in the Cutter and Armed schooner classes?",
+    "ordered": false,
+    "draft": "SELECT captain.Rank\nFROM captain\nJOIN Ship ON captain.Ship_ID = Ship.Ship_ID\nWHERE Ship.Class IN ('Cutter', 'Armed schooner');",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT rank FROM captain WHERE CLASS  =  'Cutter' INTERSECT SELECT rank FROM captain WHERE CLASS  =  'Armed schooner'",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT captain.Rank FROM captain JOIN Ship ON captain.Ship_ID = Ship.Ship_ID WHERE Ship.Class IN ('Cutter', 'Armed schooner')",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-8f3cdc816448c5b7",
+    "db_id": "gas_company",
+    "question": "What is the rank, company, and market value of every comapny in the banking industry ordered by sales and profits?",
+    "ordered": true,
+    "draft": "SELECT company.Rank, company.Company, company.Market_Value\nFROM company\nJOIN station_company ON company.Company_ID = station_company.Company_ID\nWHERE Main_Industry = 'Banking'\nORDER BY Sales_billion DESC, Profits_billion DESC;",
+    "draft_err": "wrong:empty_when_nonempty",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT rank ,  company ,  market_value FROM company WHERE main_industry  =  'Banking' ORDER BY sales_billion ,  profits_billion",
+    "unique_hints": [
+      {
+        "sql": "SELECT company.Rank, company.Company, company.Market_Value FROM company WHERE Main_Industry = 'Banking' ORDER BY Sales_billion DESC, Profits_billion DESC",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-861897e88cd4c97b",
+    "db_id": "debate",
+    "question": "Show the names of people, and dates and venues of debates they are on the negative side, ordered in ascending alphabetical order of name.",
+    "ordered": true,
+    "draft": "SELECT people.Name, debate.Date, debate.Venue\nFROM people\nJOIN debate_people ON people.People_ID = debate_people.People_ID\nWHERE debate_people.If_Affirmative_Win = FALSE\nORDER BY people.Name ASC;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T3.Name ,  T2.Date ,  T2.Venue FROM debate_people AS T1 JOIN debate AS T2 ON T1.Debate_ID  =  T2.Debate_ID JOIN people AS T3 ON T1.Negative  =  T3.People_ID ORDER BY T3.Name ASC",
+    "unique_hints": [
+      {
+        "sql": "SELECT people.Name, debate.Date, debate.Venue FROM people JOIN debate_people ON people.People_ID = debate_people.Negative JOIN debate ON debate_people.Debate_ID = debate.Debate_ID WHERE debate_people.If_Affirmative_Win = FALSE ORDER BY people.Name ASC",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-e43c305019b23674",
+    "db_id": "school_player",
+    "question": "What are the nicknames of schools whose division is not 1?",
+    "ordered": false,
+    "draft": "SELECT school_details.Nickname\nFROM school_details\nWHERE school_details.Division != '1';",
+    "draft_err": "wrong:row_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT Nickname FROM school_details WHERE Division != \"Division 1\"",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT school_details.Nickname FROM school_details WHERE school_details.Division <> '1'",
+        "votes": 4,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-ba99b305dde8c8a9",
+    "db_id": "manufacturer",
+    "question": "find the total market rate of the furnitures that have the top 2 market shares.",
+    "ordered": true,
+    "draft": "SELECT SUM(furniture_manufacte.Price_in_Dollar) AS Total_Market_Rate\nFROM furniture_manufacte\nJOIN furniture ON furniture_manufacte.Furniture_ID = furniture.Furniture_ID\nWHERE furniture_manufacte.Price_in_Dollar IS NOT NULL\nORDER BY furniture_manufacte.Price_in_Dollar DESC\nLIMIT 2;",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT sum(market_rate) FROM furniture ORDER BY market_rate DESC LIMIT 2",
+    "unique_hints": [
+      {
+        "sql": "SELECT SUM(furniture.Market_Rate) AS Total_Market_Rate FROM furniture JOIN furniture_manufacte ON furniture.Furniture_ID = furniture_manufacte.Furniture_ID ORDER BY furniture_manufacte.Price_in_Dollar DESC LIMIT 2",
+        "votes": 3,
+        "err": "wrong:values_or_order",
+        "pub": false
+      },
+      {
+        "sql": "SELECT SUM(furniture.Market_Rate) AS Total_Market_Rate FROM furniture JOIN furniture_manufacte ON furniture.Furniture_ID = furniture_manufacte.Furniture_ID ORDER BY furniture.Manufacturer_ID, furniture_manufacte.Price_in_Dollar DESC LIMIT 2",
+        "votes": 1,
+        "err": "err:no_such_column",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-49d202621626b5cc",
+    "db_id": "customers_card_transactions",
+    "question": "Show the customer ids and firstname without a credit card.",
+    "ordered": false,
+    "draft": "SELECT Customers.customer_id, Customers.customer_first_name\nFROM Customers\nWHERE Customers.customer_id NOT IN (\n    SELECT Customers_Cards.customer_id\n    FROM Customers_Cards\n    WHERE Customers_Cards.card_number IS NULL\n    OR Customers_Cards.card_number IS NOT NULL\n    AND Customers_Cards.card_type_code IS NULL\n    OR Customers_Cards.card_type_code IS NOT NULL\n    AND Customers_Cards.card_number IS NOT NULL\n    AND Customers_Cards.transaction_type IS NOT NULL\n    AND Customers_Cards.transaction_date IS NOT NULL\n);",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT customer_id ,  customer_first_name FROM Customers EXCEPT SELECT T1.customer_id ,  T2.customer_first_name FROM Customers_cards AS T1 JOIN Customers AS T2 ON T1.customer_id  =  T2.customer_id WHERE card_type_code  =  \"Credit\"",
+    "unique_hints": [
+      {
+        "sql": "SELECT Customers.customer_id, Customers.customer_first_name FROM Customers LEFT JOIN Customers_Cards ON Customers.customer_id = Customers_Cards.customer_id WHERE Customers_Cards.card_id IS NULL",
+        "votes": 4,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-2b2d8de5d11c7a3d",
+    "db_id": "behavior_monitoring",
+    "question": "How many distinct incident type codes are there?",
+    "ordered": false,
+    "draft": "SELECT COUNT(DISTINCT Ref_Incident_Type.incident_type_code)\nFROM Ref_Incident_Type;",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT count(DISTINCT incident_type_code) FROM Behavior_Incident",
+    "unique_hints": [
+      {
+        "sql": "SELECT COUNT(DISTINCT incident_type_code) FROM Ref_Incident_Type",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-a2fb7de42b335e1d",
+    "db_id": "election",
+    "question": "For each delegate, find the names of the party they are part of.",
+    "ordered": false,
+    "draft": "SELECT Party, First_Elected\nFROM election\nJOIN party ON election.District = party.Party_ID;",
+    "draft_err": "err:ambiguous_col",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T1.Delegate ,  T2.Party FROM election AS T1 JOIN party AS T2 ON T1.Party  =  T2.Party_ID",
+    "unique_hints": [
+      {
+        "sql": "SELECT e.Delegate, p.Party FROM election AS e JOIN party AS p ON e.District = p.Party_ID",
+        "votes": 2,
+        "err": "wrong:values_or_order",
+        "pub": false
+      },
+      {
+        "sql": "SELECT DISTINCT e.Delegate, p.Party FROM election AS e JOIN party AS p ON e.District = p.Party_ID",
+        "votes": 2,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-aa4b644a869ad5cf",
+    "db_id": "swimming",
+    "question": "Find the names of stadiums that some Australian swimmers have been to.",
+    "ordered": false,
+    "draft": "SELECT stadium.name\nFROM stadium\nJOIN record ON stadium.ID = record.Stadium_ID\nJOIN swimmer ON record.Swimmer_ID = swimmer.ID\nWHERE swimmer.Nationality = 'Australia';",
+    "draft_err": "err:no_such_column",
+    "dh_pub": true,
+    "ast_fixed": true,
+    "gold_sql": "SELECT t4.name FROM swimmer AS t1 JOIN record AS t2 ON t1.id  =  t2.swimmer_id JOIN event AS t3 ON t2.event_id  =  t3.id JOIN stadium AS t4 ON t4.id  =  t3.stadium_id WHERE t1.nationality  =  'Australia'",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT stadium.name FROM stadium JOIN event ON stadium.ID = event.Stadium_ID JOIN record ON event.ID = record.Event_ID JOIN swimmer ON record.Swimmer_ID = swimmer.ID WHERE swimmer.Nationality = 'Australia'",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-5d25a4ac6a798445",
+    "db_id": "twitter_1",
+    "question": "Find the name and email for the users who have more than one follower.",
+    "ordered": false,
+    "draft": "SELECT name, email\nFROM user_profiles\nWHERE followers > 1;",
+    "draft_err": "wrong:row_count",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T1.name ,  T1.email FROM user_profiles AS T1 JOIN follows AS T2 ON T1.uid  =  T2.f1 GROUP BY T2.f1 HAVING count(*)  >  1",
+    "unique_hints": [
+      {
+        "sql": "SELECT up.name, up.email FROM user_profiles AS up JOIN follows AS f ON up.uid = f.f2 GROUP BY up.uid HAVING COUNT(f.f1) > 1",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-e5a6fd71232381be",
+    "db_id": "device",
+    "question": "Show the name of the shop that has the most kind of devices in stock.",
+    "ordered": true,
+    "draft": "SELECT shop.Shop_Name\nFROM shop\nJOIN stock ON shop.Shop_ID = stock.Shop_ID\nJOIN device ON stock.Device_ID = device.Device_ID\nGROUP BY shop.Shop_Name\nORDER BY COUNT(device.Device_ID) DESC\nLIMIT 1;",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T2.Shop_Name FROM stock AS T1 JOIN shop AS T2 ON T1.Shop_ID  =  T2.Shop_ID GROUP BY T1.Shop_ID ORDER BY COUNT(*) DESC LIMIT 1",
+    "unique_hints": [
+      {
+        "sql": "SELECT shop.Shop_Name FROM shop JOIN stock ON shop.Shop_ID = stock.Shop_ID JOIN device ON stock.Device_ID = device.Device_ID GROUP BY shop.Shop_ID ORDER BY COUNT(DISTINCT stock.Device_ID) DESC LIMIT 1",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-a658c686f85c064f",
+    "db_id": "local_govt_in_alabama",
+    "question": "Which events id does not have any participant with detail 'Kenyatta Kuhn'?",
+    "ordered": false,
+    "draft": "SELECT Event_ID\nFROM Events\nWHERE Event_Details LIKE '%Kenyatta Kuhn%';",
+    "draft_err": "wrong:empty_when_nonempty",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT event_id FROM EVENTS EXCEPT SELECT T1.event_id FROM Participants_in_Events AS T1 JOIN Participants AS T2 ON T1.Participant_ID  =  T2.Participant_ID WHERE Participant_Details  =  'Kenyatta Kuhn'",
+    "unique_hints": [
+      {
+        "sql": "SELECT Events.Event_ID FROM Events LEFT JOIN Participants_in_Events ON Events.Event_ID = Participants_in_Events.Event_ID LEFT JOIN Participants ON Participants_in_Events.Participant_ID = Participants.Participant_ID WHERE NOT Participants.Participant_Details LIKE '%Kenyatta Kuhn%' GROUP BY Events.Event_ID HAVING COUNT(DISTINCT Participants.Participant_ID) = 0",
+        "votes": 2,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      },
+      {
+        "sql": "SELECT e.Event_ID FROM Events AS e LEFT JOIN Participants_in_Events AS pie ON e.Event_ID = pie.Event_ID LEFT JOIN Participants AS p ON pie.Participant_ID = p.Participant_ID WHERE NOT p.Participant_Details LIKE '%Kenyatta Kuhn%' GROUP BY e.Event_ID HAVING COUNT(DISTINCT p.Participant_ID) = 0",
+        "votes": 1,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      },
+      {
+        "sql": "SELECT e.Event_ID FROM Events AS e LEFT JOIN Participants_in_Events AS pe ON e.Event_ID = pe.Event_ID LEFT JOIN Participants AS p ON pe.Participant_ID = p.Participant_ID WHERE NOT p.Participant_Details LIKE '%Kenyatta Kuhn%' GROUP BY e.Event_ID HAVING COUNT(DISTINCT p.Participant_ID) = 0",
+        "votes": 1,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-83686e71fd80cf6c",
+    "db_id": "product_catalog",
+    "question": "Which attribute definitions have attribute value 0? Give me the attribute name and attribute ID.",
+    "ordered": false,
+    "draft": "SELECT attribute_id, attribute_name\nFROM Attribute_Definitions\nWHERE attribute_data_type = '0';",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT t1.attribute_name ,  t1.attribute_id FROM Attribute_Definitions AS t1 JOIN Catalog_Contents_Additional_Attributes AS t2 ON t1.attribute_id  =  t2.attribute_id WHERE t2.attribute_value  =  0",
+    "unique_hints": [
+      {
+        "sql": "SELECT ad.attribute_id, ad.attribute_name FROM Attribute_Definitions AS ad JOIN Catalog_Contents_Additional_Attributes AS ccaa ON ad.attribute_id = ccaa.attribute_id WHERE ccaa.attribute_value = '0'",
+        "votes": 3,
+        "err": "pub_pass",
+        "pub": true
+      },
+      {
+        "sql": "SELECT ad.attribute_id, ad.attribute_name FROM Attribute_Definitions AS ad JOIN Catalog_Contents_Additional_Attributes AS caa ON ad.attribute_id = caa.attribute_id WHERE caa.attribute_value = '0'",
+        "votes": 1,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-2e0a6e32440f5261",
+    "db_id": "customer_complaints",
+    "question": "Find the phone number of all the customers and staff.",
+    "ordered": false,
+    "draft": "SELECT Customers.phone_number, Staff.phone_number\nFROM Customers\nJOIN Staff ON Customers.customer_id = Staff.staff_id;",
+    "draft_err": "wrong:col_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT phone_number FROM customers UNION SELECT phone_number FROM staff",
+    "unique_hints": [
+      {
+        "sql": "SELECT Customers.phone_number, Staff.phone_number FROM Customers UNION SELECT Staff.phone_number, Customers.phone_number FROM Staff UNION SELECT Customers.phone_number, Staff.phone_number FROM Customers JOIN Staff ON Customers.customer_id = Staff.staff_id ORDER BY 1",
+        "votes": 2,
+        "err": "err:no_such_column",
+        "pub": false
+      },
+      {
+        "sql": "SELECT Customers.phone_number, Staff.phone_number FROM Customers JOIN Staff ON Customers.customer_id = Staff.staff_id UNION SELECT phone_number FROM Customers UNION SELECT phone_number FROM Staff",
+        "votes": 1,
+        "err": "err:other(operationalerror: selects to the left and rig)",
+        "pub": false
+      },
+      {
+        "sql": "SELECT Customers.phone_number, Staff.phone_number FROM Customers UNION SELECT Staff.phone_number, Customers.phone_number FROM Staff UNION SELECT Customers.phone_number, Staff.phone_number FROM Customers CROSS JOIN Staff WHERE Customers.customer_id = Staff.staff_id",
+        "votes": 1,
+        "err": "err:no_such_column",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-df9e976ed6481735",
+    "db_id": "film_rank",
+    "question": "Which studios have an average gross of over 4500000?",
+    "ordered": false,
+    "draft": "SELECT film.Studio, AVG(film_market_estimation.Gross_in_dollar) AS average_gross\nFROM film\nJOIN film_market_estimation ON film.Film_ID = film_market_estimation.Film_ID\nGROUP BY film.Studio\nHAVING AVG(film_market_estimation.Gross_in_dollar) > 4500000;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT Studio FROM film GROUP BY Studio HAVING avg(Gross_in_dollar)  >=  4500000",
+    "unique_hints": [
+      {
+        "sql": "SELECT film.Studio, AVG(film.Gross_in_dollar) AS average_gross FROM film JOIN film_market_estimation ON film.Film_ID = film_market_estimation.Film_ID GROUP BY film.Studio HAVING AVG(film.Gross_in_dollar) > 4500000",
+        "votes": 4,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-3da28649a3fa22e9",
+    "db_id": "wine_1",
+    "question": "Find the average price of wines that are not produced from Sonoma county.",
+    "ordered": false,
+    "draft": "SELECT AVG(wine.Price) AS AveragePrice\nFROM wine\nWHERE wine.State = 'Sonoma' AND wine.Appelation = 'Sonoma';",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT avg(price) FROM wine WHERE Appelation NOT IN (SELECT T1.Appelation FROM APPELLATIONS AS T1 JOIN WINE AS T2 ON T1.Appelation  =  T2.Appelation WHERE T1.County  =  'Sonoma')",
+    "unique_hints": [
+      {
+        "sql": "SELECT AVG(wine.Price) AS AveragePrice FROM wine WHERE wine.County <> 'Sonoma'",
+        "votes": 4,
+        "err": "err:no_such_column",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-6ffd9e8286bb9057",
+    "db_id": "company_office",
+    "question": "Please show the industries of companies in descending order of the number of companies.",
+    "ordered": true,
+    "draft": "SELECT Industry\nFROM Companies\nORDER BY Industry DESC;",
+    "draft_err": "wrong:row_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT Industry FROM Companies GROUP BY Industry ORDER BY COUNT(*) DESC",
+    "unique_hints": [
+      {
+        "sql": "SELECT Industry, COUNT(*) AS company_count FROM Companies GROUP BY Industry ORDER BY company_count DESC",
+        "votes": 4,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-c20ce7c60550aad1",
+    "db_id": "workshop_paper",
+    "question": "Show the names of authors from college \"Florida\" or \"Temple\"",
+    "ordered": false,
+    "draft": "SELECT submission.Author, submission.College\nFROM submission\nJOIN Acceptance ON submission.Submission_ID = acceptance.Submission_ID\nJOIN workshop ON acceptance.Workshop_ID = workshop.Workshop_ID\nWHERE submission.College IN ('Florida', 'Temple');",
+    "draft_err": "wrong:col_count",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT Author FROM submission WHERE College  =  \"Florida\" OR College  =  \"Temple\"",
+    "unique_hints": [
+      {
+        "sql": "SELECT submission.Author FROM submission JOIN Acceptance ON submission.Submission_ID = Acceptance.Submission_ID JOIN workshop ON Acceptance.Workshop_ID = workshop.Workshop_ID WHERE submission.College IN ('Florida', 'Temple')",
+        "votes": 1,
+        "err": "pub_pass",
+        "pub": true
+      },
+      {
+        "sql": "SELECT submission.Author FROM submission JOIN Acceptance ON submission.Submission_ID = Acceptance.Submission_ID WHERE submission.College IN ('Florida', 'Temple')",
+        "votes": 3,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-49ec2abae154e519",
+    "db_id": "train_station",
+    "question": "Show the names and main services for train stations that have the top three total number of passengers.",
+    "ordered": true,
+    "draft": "SELECT station.Name, station.Main_Services\nFROM station\nJOIN train_station ON station.Station_ID = train_station.Station_ID\nWHERE train_station.Train_ID IN (\n    SELECT Train_ID\n    FROM train\n    GROUP BY Train_ID\n    ORDER BY Total_Passengers DESC\n    LIMIT 3\n);",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT name ,  main_services FROM station ORDER BY total_passengers DESC LIMIT 3",
+    "unique_hints": [
+      {
+        "sql": "SELECT station.Name, station.Main_Services FROM station JOIN train_station ON station.Station_ID = train_station.Station_ID JOIN train ON train_station.Train_ID = train.Train_ID ORDER BY station.Total_Passengers DESC LIMIT 3",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-34bda2d06aa362d0",
+    "db_id": "candidate_poll",
+    "question": "which gender got the highest average uncertain ratio.",
+    "ordered": true,
+    "draft": "SELECT People_ID, Gender, AVG(Candidate.Oppose_rate) AS Oppose_avg, AVG(Candidate.Unsure_rate) AS Unsure_avg\nFROM candidate\nJOIN people ON candidate.People_ID = people.People_ID\nGROUP BY People_ID, Gender\nORDER BY Unsure_avg DESC;",
+    "draft_err": "err:ambiguous_col",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT t1.sex FROM people AS t1 JOIN candidate AS t2 ON t1.people_id  =  t2.people_id GROUP BY t1.sex ORDER BY avg(t2.unsure_rate) DESC LIMIT 1",
+    "unique_hints": [
+      {
+        "sql": "SELECT p.Sex, AVG(c.Unsure_rate) AS avg_unsure FROM candidate AS c JOIN people AS p ON c.People_ID = p.People_ID GROUP BY p.Sex ORDER BY avg_unsure DESC LIMIT 1",
+        "votes": 3,
+        "err": "wrong:col_count",
+        "pub": false
+      },
+      {
+        "sql": "SELECT people.Sex, AVG(candidate.Unsure_rate) AS avg_unsure FROM candidate JOIN people ON candidate.People_ID = people.People_ID GROUP BY people.Sex ORDER BY avg_unsure DESC LIMIT 1",
+        "votes": 1,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-e8c393ded3f1f6b7",
+    "db_id": "apartment_rentals",
+    "question": "Show the start dates and end dates of all the apartment bookings made by guests with gender code \"Female\".",
+    "ordered": false,
+    "draft": "SELECT Apartment_Bookings.booking_start_date, Apartment_Bookings.booking_end_date\nFROM Apartment_Bookings\nJOIN Guests ON Apartment_Bookings.guest_id = Guests.guest_id\nWHERE Guests.gender_code = 'Female';",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T1.booking_start_date ,  T1.booking_start_date FROM Apartment_Bookings AS T1 JOIN Guests AS T2 ON T1.guest_id  =  T2.guest_id WHERE T2.gender_code  =  \"Female\"",
+    "unique_hints": [
+      {
+        "sql": "SELECT Apartment_Bookings.booking_start_date, Apartment_Bookings.booking_end_date FROM Apartment_Bookings JOIN Guests ON Apartment_Bookings.guest_id = Guests.guest_id WHERE Guests.gender_code = 'F'",
+        "votes": 4,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-055f591105f048a6",
+    "db_id": "shop_membership",
+    "question": "What are the different membership levels?",
+    "ordered": false,
+    "draft": "SELECT Level\nFROM member",
+    "draft_err": "wrong:row_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT count(DISTINCT LEVEL) FROM member",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT Level FROM member ORDER BY Level",
+        "votes": 4,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-af36ac8cc6308411",
+    "db_id": "theme_gallery",
+    "question": "Show all artist names and the number of exhibitions for each artist.",
+    "ordered": false,
+    "draft": "SELECT artist.Name, COUNT(exhibition_record.Attendance) AS num_exhibitions\nFROM artist\nJOIN exhibition ON artist.Artist_ID = exhibition.Artist_ID\nJOIN exhibition_record ON exhibition.Exhibition_ID = exhibition_record.Exhibition_ID\nGROUP BY artist.Artist_ID, artist.Name;",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T2.name ,  count(*) FROM exhibition AS T1 JOIN artist AS T2 ON T1.artist_id  =  T2.artist_id GROUP BY T1.artist_id",
+    "unique_hints": [
+      {
+        "sql": "SELECT artist.Name, COUNT(exhibition_record.Exhibition_ID) AS num_exhibitions FROM artist JOIN exhibition ON artist.Artist_ID = exhibition.Artist_ID JOIN exhibition_record ON exhibition.Exhibition_ID = exhibition_record.Exhibition_ID GROUP BY artist.Artist_ID, artist.Name",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-cdb283e43e405ca7",
+    "db_id": "browser_web",
+    "question": "How many different kinds of clients are supported by the web clients accelerators?",
+    "ordered": false,
+    "draft": "SELECT COUNT(DISTINCT Web_client_accelerator.Client)\nFROM Web_client_accelerator\nJOIN accelerator_compatible_browser ON Web_client_accelerator.id = accelerator_compatible_browser.accelerator_id\nJOIN browser ON accelerator_compatible_browser.browser_id = browser.id\nGROUP BY Web_client_accelerator.Client;",
+    "draft_err": "wrong:row_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT count(DISTINCT client) FROM web_client_accelerator",
+    "unique_hints": [
+      {
+        "sql": "SELECT COUNT(DISTINCT Web_client_accelerator.Client) FROM Web_client_accelerator JOIN accelerator_compatible_browser ON Web_client_accelerator.id = accelerator_compatible_browser.accelerator_id",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-ca364df9233f8fbd",
+    "db_id": "network_2",
+    "question": "What are the names of all friends who are from New York?",
+    "ordered": false,
+    "draft": "SELECT name\nFROM PersonFriend\nWHERE city = 'New York';",
+    "draft_err": "err:no_such_column",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T2.name FROM Person AS T1 JOIN PersonFriend AS T2 ON T1.name  =  T2.friend WHERE T1.city  =  'new york city'",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT pf.friend FROM PersonFriend AS pf JOIN Person AS p ON pf.friend = p.name WHERE p.city = 'New York'",
+        "votes": 3,
+        "err": "pub_pass",
+        "pub": true
+      },
+      {
+        "sql": "SELECT pf.name FROM PersonFriend AS pf JOIN Person AS p ON pf.friend = p.name WHERE p.city = 'New York'",
+        "votes": 1,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-a4b6ea385ae1887d",
+    "db_id": "customers_and_addresses",
+    "question": "Which product has been ordered most number of times?",
+    "ordered": true,
+    "draft": "SELECT Products.product_details\nFROM Customer_Orders\nJOIN Order_Items ON Customer_Orders.order_id = Order_Items.order_id\nJOIN Products ON Order_Items.product_id = Products.product_id\nGROUP BY Product_Details\nORDER BY order_quantity DESC\nLIMIT 1;",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT t2.product_details FROM order_items AS t1 JOIN products AS t2 ON t1.product_id  =  t2.product_id GROUP BY t1.product_id ORDER BY count(*) DESC LIMIT 1",
+    "unique_hints": [
+      {
+        "sql": "SELECT Products.product_details FROM Customer_Orders JOIN Order_Items ON Customer_Orders.order_id = Order_Items.order_id JOIN Products ON Order_Items.product_id = Products.product_id GROUP BY Products.product_id ORDER BY SUM(CAST(Order_Items.order_quantity AS INTEGER)) DESC LIMIT 1",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-60bd2285198668cf",
+    "db_id": "cre_Drama_Workshop_Groups",
+    "question": "Find the id of the product ordered the most often on invoices.",
+    "ordered": true,
+    "draft": "SELECT Bookings_Order_ID FROM Customer_Orders ORDER BY Order_Quantity DESC LIMIT 1;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT Product_ID FROM INVOICES GROUP BY Product_ID ORDER BY COUNT(*) DESC LIMIT 1",
+    "unique_hints": [
+      {
+        "sql": "SELECT Product_ID, COUNT(*) AS Order_Count FROM Invoices GROUP BY Product_ID ORDER BY Order_Count DESC LIMIT 1",
+        "votes": 2,
+        "err": "wrong:col_count",
+        "pub": false
+      },
+      {
+        "sql": "SELECT Product_ID, SUM(Order_Quantity) AS Total_Quantity FROM Invoices GROUP BY Product_ID ORDER BY Total_Quantity DESC LIMIT 1",
+        "votes": 2,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-36cf9096be3f2ecb",
+    "db_id": "gymnast",
+    "question": "What are the hometowns that are shared by at least two gymnasts?",
+    "ordered": false,
+    "draft": "SELECT people.Hometown\nFROM people\nWHERE People_ID IN (\n    SELECT People_ID\n    FROM gymnast\n    GROUP BY Gymnast_ID\n    HAVING COUNT(*) > 1\n)",
+    "draft_err": "wrong:empty_when_nonempty",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T2.Hometown FROM gymnast AS T1 JOIN people AS T2 ON T1.Gymnast_ID  =  T2.People_ID GROUP BY T2.Hometown HAVING COUNT(*)  >=  2",
+    "unique_hints": [
+      {
+        "sql": "SELECT p1.Hometown FROM people AS p1 JOIN people AS p2 ON p1.Hometown = p2.Hometown WHERE p1.People_ID < p2.People_ID",
+        "votes": 4,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-4d294d3f160bf551",
+    "db_id": "election",
+    "question": "Show the name of the party that has at least two records.",
+    "ordered": false,
+    "draft": "SELECT party.Party\nFROM party\nWHERE party.Party_ID IN (\n    SELECT Party_ID\n    FROM election\n    GROUP BY Party_ID\n    HAVING COUNT(*) >= 2\n);",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT Party FROM party GROUP BY Party HAVING COUNT(*)  >=  2",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT party.Party FROM party JOIN election ON party.Party_ID = election.Party GROUP BY party.Party HAVING COUNT(election.Party) >= 2",
+        "votes": 2,
+        "err": "wrong:values_or_order",
+        "pub": false
+      },
+      {
+        "sql": "SELECT DISTINCT party.Party FROM party JOIN election ON party.Party_ID = election.Party GROUP BY party.Party HAVING COUNT(DISTINCT election.Election_ID) >= 2",
+        "votes": 2,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-b0d1437606df73fa",
+    "db_id": "farm",
+    "question": "List the total number of horses on farms in ascending order.",
+    "ordered": true,
+    "draft": "SELECT SUM(farm.Total_Horses) AS total_horses\nFROM farm\nWHERE farm.Farm_ID IN (\n    SELECT Farm_ID\n    FROM competition_record\n    GROUP BY Farm_ID\n    ORDER BY Rank ASC\n);",
+    "draft_err": "wrong:row_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT Total_Horses FROM farm ORDER BY Total_Horses ASC",
+    "unique_hints": [
+      {
+        "sql": "SELECT SUM(Total_Horses) AS Total_Horses FROM farm",
+        "votes": 4,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-6ff1809f8cee4083",
+    "db_id": "activity_1",
+    "question": "Show ids for the faculty members who don't advise any student.",
+    "ordered": false,
+    "draft": "SELECT Faculty.FacID\nFROM Faculty\nWHERE Faculty.FacID NOT IN (\n    SELECT FacID\n    FROM Faculty_Participates_in\n    JOIN Participates_in ON Faculty_Participates_in.FacID = Participates_in.FacID\n    GROUP BY Faculty_Participates_in.FacID\n    HAVING Faculty_Participates_in.FacID = Faculty.FacID\n    AND Faculty.Participates_in.actid = Participates_in.actid\n    AND Participates_in.stuid IS NULL\n    AND Participates_in.actid IS NOT NULL\n);",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT FacID FROM Faculty EXCEPT SELECT advisor FROM Student",
+    "unique_hints": [
+      {
+        "sql": "SELECT Faculty.FacID FROM Faculty WHERE NOT Faculty.FacID IN (SELECT DISTINCT fp.FacID FROM Faculty_Participates_in AS fp JOIN Participates_in AS p ON fp.actid = p.actid)",
+        "votes": 2,
+        "err": "wrong:row_count",
+        "pub": false
+      },
+      {
+        "sql": "SELECT Faculty.FacID FROM Faculty WHERE NOT Faculty.FacID IN (SELECT DISTINCT Participates_in.FacID FROM Participates_in JOIN Faculty_Participates_in ON Participates_in.FacID = Faculty_Participates_in.FacID)",
+        "votes": 2,
+        "err": "err:no_such_column",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-b12bd9275e80db0b",
+    "db_id": "local_govt_in_alabama",
+    "question": "What are all the distinct participant ids who attended any events?",
+    "ordered": false,
+    "draft": "SELECT Participants.Participant_ID\nFROM Participants\nJOIN Participants_in_Events ON Participants.Participant_ID = Participants_in_Events.Participant_ID\nJOIN Events ON Participants_in_Events.Event_ID = Events.Event_ID\nGROUP BY Participants.Participant_ID\nORDER BY Participants.Participant_ID;",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT count(DISTINCT participant_id) FROM participants_in_Events",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT Participants.Participant_ID FROM Participants JOIN Participants_in_Events ON Participants.Participant_ID = Participants_in_Events.Participant_ID",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-fbc022474661e657",
+    "db_id": "cinema",
+    "question": "Show all the locations where no cinema has capacity over 800.",
+    "ordered": false,
+    "draft": "SELECT cinema.Location\nFROM cinema\nWHERE cinema.Cinema_ID IN (\n    SELECT cinema.Cinema_ID\n    FROM schedule\n    JOIN cinema ON schedule.Cinema_ID = cinema.Cinema_ID\n    WHERE schedule.Show_times_per_day < 800\n) LIMIT 100;",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT LOCATION FROM cinema EXCEPT SELECT LOCATION FROM cinema WHERE capacity  >  800",
+    "unique_hints": [
+      {
+        "sql": "SELECT cinema.Location FROM cinema WHERE NOT EXISTS(SELECT 1 FROM schedule WHERE schedule.Cinema_ID = cinema.Cinema_ID AND cinema.Capacity > 800)",
+        "votes": 4,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-ec7244fbb7621b8f",
+    "db_id": "company_1",
+    "question": "find all dependent names who have a spouse relation with some employee.",
+    "ordered": false,
+    "draft": "SELECT E.Essn, Dname\nFROM dependent E\nJOIN employee E1 ON E.Essn = E1.Super_ssn\nJOIN department D ON E.Dno = D.Dnumber\nWHERE E.Relationship = 'spouse' AND E1.Salary > 0;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT Dependent_name FROM dependent WHERE relationship  =  'Spouse'",
+    "unique_hints": [
+      {
+        "sql": "SELECT D.Dependent_name FROM dependent AS D JOIN employee AS E ON D.Essn = E.Ssn WHERE D.Relationship = 'spouse'",
+        "votes": 4,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-56a77660fb819e43",
+    "db_id": "entrepreneur",
+    "question": "What are the names of entrepreneurs and their corresponding investors, ordered descending by the amount of money requested?",
+    "ordered": true,
+    "draft": "SELECT Entrepreneurs.Name, Investors.Investor\nFROM entrepreneur\nJOIN people ON entrepreneur.People_ID = people.People_ID\nORDER BY entrepreneur.Money_Requested DESC;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T2.Name ,  T1.Company FROM entrepreneur AS T1 JOIN people AS T2 ON T1.People_ID  =  T2.People_ID ORDER BY T1.Money_Requested",
+    "unique_hints": [
+      {
+        "sql": "SELECT people.Name, entrepreneur.Investor FROM entrepreneur JOIN people ON entrepreneur.People_ID = people.People_ID ORDER BY entrepreneur.Money_Requested DESC",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-f8a5fadb81cd441b",
+    "db_id": "product_catalog",
+    "question": "What is the attribute data type of the attribute with name \"Green\"?",
+    "ordered": false,
+    "draft": "SELECT attribute_data_type FROM Catalog_Contents_Additional_Attribute WHERE attribute_name = 'Green';",
+    "draft_err": "err:no_such_table",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT attribute_data_type FROM Attribute_Definitions WHERE attribute_name  =  \"Green\"",
+    "unique_hints": [
+      {
+        "sql": "SELECT ad.attribute_data_type FROM Attribute_Definitions AS ad JOIN Catalog_Contents_Additional_Attributes AS caa ON ad.attribute_id = caa.attribute_id WHERE ad.attribute_name = 'Green'",
+        "votes": 4,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-31875d1f7227abd2",
+    "db_id": "phone_1",
+    "question": "Find the average ram mib size of the chip models that are never used by any phone.",
+    "ordered": false,
+    "draft": "SELECT AVG(chip_model.RAM_MiB)\nFROM chip_model\nWHERE chip_model.Model_name NOT IN (\n    SELECT Hardware_Model_name\n    FROM phone\n    WHERE phone.Date IS NULL\n) AND chip_model.Model_name NOT IN (\n    SELECT Model_name\n    FROM chip_model\n    WHERE chip_model.Launch_year IS NULL\n);",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT avg(RAM_MiB) FROM chip_model WHERE model_name NOT IN (SELECT chip_model FROM phone)",
+    "unique_hints": [
+      {
+        "sql": "SELECT AVG(chip_model.RAM_MiB) FROM chip_model WHERE NOT chip_model.Model_name IN (SELECT DISTINCT Hardware_Model_name FROM phone)",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-3002a73d4254f758",
+    "db_id": "hr_1",
+    "question": "What are all the employee ids and the names of the countries in which they work?",
+    "ordered": false,
+    "draft": "SELECT employees.EMPLOYEE_ID, countries.COUNTRY_NAME\nFROM employees\nJOIN countries ON employees.COUNTRY_ID = countries.COUNTRY_ID;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T1.employee_id ,  T4.country_name FROM employees AS T1 JOIN departments AS T2 ON T1.department_id  =  T2.department_id JOIN locations AS T3 ON T2.location_id  =  T3.location_id JOIN countries AS T4 ON T3.country_id  =  T4.country_id",
+    "unique_hints": [
+      {
+        "sql": "SELECT employees.EMPLOYEE_ID, countries.COUNTRY_NAME FROM employees JOIN locations ON employees.LOCATION_ID = locations.LOCATION_ID JOIN countries ON locations.COUNTRY_ID = countries.COUNTRY_ID",
+        "votes": 4,
+        "err": "err:no_such_column",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-92106dc1eafbabac",
+    "db_id": "tracking_software_problems",
+    "question": "Which problems were reported before the date of any problem reported by the staff Lysanne Turcotte? Give me the ids of the problems.",
+    "ordered": false,
+    "draft": "SELECT problem_id\nFROM Problems\nWHERE reported_by_staff_id = (SELECT staff_id FROM Staff WHERE staff_first_name = 'Lysanne Turcotte' AND staff_last_name = 'Turcotte');",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T1.problem_id FROM problems AS T1 JOIN staff AS T2 ON T1.reported_by_staff_id = T2.staff_id WHERE date_problem_reported  <  ( SELECT min(date_problem_reported) FROM problems AS T3 JOIN staff AS T4 ON T3.reported_by_staff_id = T4.staff_id WHERE T4.staff_first_name = \"Lysanne\" AND T4.staff_last_name = \"Turcotte\" )",
+    "unique_hints": [
+      {
+        "sql": "SELECT p.problem_id FROM Problems AS p WHERE p.date_problem_reported < ANY (SELECT s.date_problem_reported FROM Problems AS s JOIN Staff AS st ON s.reported_by_staff_id = st.staff_id WHERE st.staff_first_name = 'Lysanne' AND st.staff_last_name = 'Turcotte')",
+        "votes": 3,
+        "err": "err:syntax",
+        "pub": false
+      },
+      {
+        "sql": "SELECT p.problem_id FROM Problems AS p WHERE p.date_problem_reported < ANY (SELECT s.date_problem_reported FROM Problems AS s WHERE s.reported_by_staff_id = (SELECT st.staff_id FROM Staff AS st WHERE st.staff_first_name = 'Lysanne' AND st.staff_last_name = 'Turcotte'))",
+        "votes": 1,
+        "err": "err:syntax",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-581e6a4d883a1eef",
+    "db_id": "customer_complaints",
+    "question": "Return the names of products that have had complaints filed by the customer who has filed the fewest complaints.",
+    "ordered": true,
+    "draft": "SELECT Products.product_name\nFROM Customers\nJOIN Complaints ON Customers.customer_id = Complaints.customer_id\nJOIN Products ON Products.product_id = Complaints.product_id\nWHERE Complaints.complaint_type_code = 'Product' AND Complaints.complaint_status_code = 'Closed'\nORDER BY Complaints.complaint_type_code = 'Product' AND Complaints.complaint_status_code = 'Closed' ASC\nLIMIT 1;",
+    "draft_err": "wrong:empty_when_nonempty",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT DISTINCT t1.product_name FROM products AS t1 JOIN complaints AS t2 ON t1.product_id  =  t2.product_id JOIN customers AS t3 GROUP BY t3.customer_id ORDER BY count(*) LIMIT 1",
+    "unique_hints": [
+      {
+        "sql": "SELECT Products.product_name FROM Complaints JOIN Products ON Complaints.product_id = Products.product_id WHERE Complaints.complaint_status_code = 'Closed' GROUP BY Products.product_id HAVING COUNT(Complaints.complaint_id) = (SELECT COUNT(*) FROM Complaints AS C JOIN Customers ON C.customer_id = Customers.customer_id GROUP BY Customers.customer_id ORDER BY COUNT(*) ASC LIMIT 1)",
+        "votes": 2,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      },
+      {
+        "sql": "SELECT Products.product_name FROM Complaints JOIN Products ON Complaints.product_id = Products.product_id JOIN Customers ON Complaints.customer_id = Customers.customer_id GROUP BY Customers.customer_id HAVING COUNT(*) = (SELECT COUNT(*) FROM Complaints AS C2 GROUP BY C2.customer_id ORDER BY COUNT(*) ASC LIMIT 1) ORDER BY Products.product_name",
+        "votes": 1,
+        "err": "pub_pass",
+        "pub": true
+      },
+      {
+        "sql": "SELECT Products.product_name FROM Complaints JOIN Products ON Complaints.product_id = Products.product_id WHERE Complaints.complaint_status_code = 'Closed' GROUP BY Products.product_id HAVING COUNT(Complaints.complaint_id) = (SELECT COUNT(*) AS complaint_count FROM Complaints JOIN Customers ON Complaints.customer_id = Customers.customer_id GROUP BY Customers.customer_id ORDER BY complaint_count ASC LIMIT 1)",
+        "votes": 1,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-0e496bf9efc1c931",
+    "db_id": "department_management",
+    "question": "Show the name and number of employees for the departments managed by heads whose temporary acting value is 'Yes'?",
+    "ordered": false,
+    "draft": "SELECT head.name, management.Num_Employees\nFROM head\nJOIN management ON head.head_ID = management.department_ID\nWHERE management.temporary_acting = 'Yes';",
+    "draft_err": "err:no_such_column",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T1.name ,  T1.num_employees FROM department AS T1 JOIN management AS T2 ON T1.department_id  =  T2.department_id WHERE T2.temporary_acting  =  'Yes'",
+    "unique_hints": [
+      {
+        "sql": "SELECT head.name, department.Num_Employees FROM head JOIN management ON head.head_ID = management.head_ID JOIN department ON management.department_ID = department.Department_ID WHERE management.temporary_acting = 'Yes'",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-296b25842ec56d11",
+    "db_id": "flight_company",
+    "question": "What is the velocity of the pilot named 'Thompson'?",
+    "ordered": false,
+    "draft": "SELECT flight.Velocity AS pilot_velocity FROM flight INNER JOIN operate_company ON flight.airport_id = operate_company.id WHERE operate_company.name = 'Thompson';",
+    "draft_err": "wrong:empty_when_nonempty",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT avg(velocity) FROM flight WHERE pilot  =  'Thompson'",
+    "unique_hints": [
+      {
+        "sql": "SELECT Velocity FROM flight WHERE Pilot = 'Thompson'",
+        "votes": 4,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-afc4150a7af145f9",
+    "db_id": "wine_1",
+    "question": "What is the winery at which the wine with the highest score was made?",
+    "ordered": true,
+    "draft": "SELECT wine.Winery\nFROM wine\nWHERE wine.Score = (SELECT MAX(wine.Score) FROM wine);",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT Winery FROM WINE ORDER BY SCORE LIMIT 1",
+    "unique_hints": [
+      {
+        "sql": "SELECT Winery FROM wine WHERE Score = (SELECT MAX(Score) FROM wine) LIMIT 1",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-0364a71934f98011",
+    "db_id": "party_host",
+    "question": "Which parties have more than 20 hosts? Give me the host names for these parties.",
+    "ordered": false,
+    "draft": "SELECT host.Name\nFROM host\nJOIN party_host ON host.Host_ID = party_host.Host_ID\nWHERE party_host.Is_Main_in_Charge = TRUE\nAND party_host.Number_of_hosts > 20;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T2.Name FROM party_host AS T1 JOIN HOST AS T2 ON T1.Host_ID  =  T2.Host_ID JOIN party AS T3 ON T1.Party_ID  =  T3.Party_ID WHERE T3.Number_of_hosts  >  20",
+    "unique_hints": [
+      {
+        "sql": "SELECT host.Name FROM host JOIN party_host ON host.Host_ID = party_host.Host_ID WHERE party_host.Number_of_hosts > 20",
+        "votes": 4,
+        "err": "err:no_such_column",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-3f6976a7d7b323b6",
+    "db_id": "allergy_1",
+    "question": "Show all allergy types and the number of allergies in each type.",
+    "ordered": false,
+    "draft": "SELECT AllergyType, COUNT(*) AS Number_of_allergies\nFROM Has_Allergy\nGROUP BY AllergyType;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT allergytype ,  count(*) FROM Allergy_type GROUP BY allergytype",
+    "unique_hints": [
+      {
+        "sql": "SELECT at.AllergyType, COUNT(*) AS Number_of_allergies FROM Has_Allergy AS ha JOIN Allergy_Type AS at ON ha.Allergy = at.Allergy GROUP BY at.AllergyType",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-2c2b8b331757e885",
+    "db_id": "train_station",
+    "question": "What are all locations of train stations?",
+    "ordered": false,
+    "draft": "SELECT train_station.Location\nFROM train_station\nJOIN station ON train_station.Station_ID = station.Station_ID;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT DISTINCT LOCATION FROM station",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT station.Location FROM station JOIN train_station ON station.Station_ID = train_station.Station_ID",
+        "votes": 4,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-6df0b1b3ba1c615d",
+    "db_id": "flight_4",
+    "question": "For each airport name, how many routes start at that airport?",
+    "ordered": false,
+    "draft": "SELECT airports.name, COUNT(routes.rid) AS route_count\nFROM airports\nJOIN routes ON airports.apid = routes.dst_apid\nGROUP BY airports.name;",
+    "draft_err": "wrong:row_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT count(*) ,  T1.name FROM airports AS T1 JOIN routes AS T2 ON T1.apid  =  T2.src_apid GROUP BY T1.name",
+    "unique_hints": [
+      {
+        "sql": "SELECT airports.name, COUNT(routes.rid) AS route_count FROM airports JOIN routes ON airports.apid = routes.src_apid GROUP BY airports.name",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-0c77d4ce6054661e",
+    "db_id": "cre_Docs_and_Epenses",
+    "question": "What are the account details with the largest value or with value having char '5' in it?",
+    "ordered": false,
+    "draft": "SELECT Account_Details\nFROM Accounts\nWHERE Account_Details LIKE '%5%';",
+    "draft_err": "wrong:empty_when_nonempty",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT max(Account_details) FROM Accounts UNION SELECT Account_details FROM Accounts WHERE Account_details LIKE \"%5%\"",
+    "unique_hints": [
+      {
+        "sql": "SELECT Account_Details FROM Accounts ORDER BY CAST(Account_Details AS INTEGER) DESC LIMIT 1",
+        "votes": 4,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-35c758cd23d51deb",
+    "db_id": "college_1",
+    "question": "How many students enrolled in class ACCT-211?",
+    "ordered": false,
+    "draft": "SELECT COUNT(*) AS STUDENTS_ENROLLED\nFROM ENROLL\nWHERE CLASS_CODE = 'ACCT-211';",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT count(*) FROM CLASS AS T1 JOIN enroll AS T2 ON T1.class_code  =  T2.class_code WHERE T1.crs_code  =  'ACCT-211'",
+    "unique_hints": [
+      {
+        "sql": "SELECT COUNT(*) AS STUDENTS_ENROLLED FROM ENROLL WHERE CLASS_CODE = 'ACCT-211'",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "train-83a9fa1e6cece7e0",
+    "db_id": "tracking_grants_for_research",
+    "question": "List from which date and to which date these staff work: project staff of the project which hires the most staffs",
+    "ordered": false,
+    "draft": "SELECT project_id, date_to\nFROM Project_Staff\nWHERE project_id IN (\n    SELECT project_id\n    FROM Projects\n    JOIN Organisation_Types ON Projects.organisation_id = Organisations.organisation_type\n    JOIN Organisation_Types ON Projects.organisation_id = Organisations.organisation_type\n    JOIN Organisation_Types ON Projects.organisation_id = Organisations.organisation_type\n    JOIN Projects ON Projects.project_id = Project_Outcomes.project_id\n    JOIN Research_Outcomes ON Project_Outcomes.outcome_code = Research_Outcomes.outcome_code\n    JOIN Staff_Roles ON Project_Outcomes.outcome_code = Research_Outcomes.outcome_code\n    JOIN Projects ON Project_Outcomes.project_id = Projects.project_id\n    JOIN Project_Staff ON Project_Outcomes.project_id = Project_Staff.project_id\n    JOIN Project_Staff ON Project_Outcomes.project_id = Project_Staff.project_id\n    JOIN Projects ON Project_Outcomes.project_id = Projects.project_id\n    JOIN Project_Staff ON Project_Outcomes.project_id = Project_Staff.project_id\n    JOIN Project_Staff ON Project_Outcomes.project_id = Project_Staff.project_id\n    JOIN Project_Staff ON Project_Outcomes.project_id = Project_Staff.project_id\n    JOIN Project_Staff ON Project_Outcomes.project_id = Project_Staff.project_id\n    JOIN Project_Staff ON Project_Outcomes.project_id = Project_Staff.project_id\n    JOIN Project_Staff ON Project_Outcomes.project_id = Project_Staff.project_id\n    JOIN Project_Staff ON Project_Outcomes.project_id = Project_Staff.project_id\n    JOIN Project_Staff ON Project_Outcomes.project_id = Project_Staff.project_id\n    JOIN Project_Staff ON Project_Outcomes.project_id = Project_Staff.project_id\n    JOIN Project_Staff ON Project_Outcomes.project_id = Project_Staff.project_id\n    JOIN Project_Staff ON",
+    "draft_err": "err:syntax",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT date_from ,  date_to FROM Project_Staff WHERE project_id IN( SELECT project_id FROM Project_Staff GROUP BY project_id ORDER BY count(*) DESC LIMIT 1 ) UNION SELECT date_from ,  date_to FROM Project_Staff WHERE role_code  =  'leader'",
+    "unique_hints": [
+      {
+        "sql": "SELECT ps.date_from, ps.date_to FROM Project_Staff AS ps WHERE ps.project_id = (SELECT ps2.project_id FROM Project_Staff AS ps2 GROUP BY ps2.project_id ORDER BY COUNT(*) DESC LIMIT 1)",
+        "votes": 3,
+        "err": "wrong:row_count",
+        "pub": false
+      },
+      {
+        "sql": "SELECT ps.date_from, ps.date_to FROM Project_Staff AS ps JOIN Projects AS p ON ps.project_id = p.project_id JOIN Organisations AS o ON p.organisation_id = o.organisation_id JOIN Organisation_Types AS ot ON o.organisation_type = ot.organisation_type GROUP BY p.project_id ORDER BY COUNT(ps.staff_id) DESC LIMIT 1",
+        "votes": 1,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-d8cfb2b2b6dd01dd",
+    "db_id": "shop_membership",
+    "question": "Show all cities without a branch having more than 100 memberships.",
+    "ordered": false,
+    "draft": "SELECT City\nFROM branch\nWHERE Branch_ID NOT IN (\n    SELECT Branch_ID\n    FROM membership_register_branch\n    WHERE Register_Year = (SELECT Year FROM purchase WHERE Year = (SELECT MAX(Year) FROM purchase))\n    AND membership_amount <= 100\n);",
+    "draft_err": "wrong:row_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": "SELECT city FROM branch EXCEPT SELECT city FROM branch WHERE membership_amount  >  100",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT b.City FROM branch AS b WHERE NOT EXISTS(SELECT 1 FROM membership_register_branch AS mrb JOIN purchase AS p ON mrb.Branch_ID = p.Branch_ID AND mrb.Member_ID = p.Member_ID WHERE mrb.Branch_ID = b.Branch_ID GROUP BY mrb.Branch_ID HAVING COUNT(DISTINCT mrb.Member_ID) > 100)",
+        "votes": 3,
+        "err": "wrong:row_count",
+        "pub": false
+      },
+      {
+        "sql": "SELECT DISTINCT b.City FROM branch AS b WHERE NOT EXISTS(SELECT 1 FROM membership_register_branch AS m WHERE m.Branch_ID = b.Branch_ID GROUP BY m.Branch_ID HAVING COUNT(DISTINCT m.Member_ID) > 100)",
+        "votes": 1,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-ac9bd498133599c7",
+    "db_id": "products_gen_characteristics",
+    "question": "What are the descriptions of the categories that products with product descriptions that contain the letter t are in?",
+    "ordered": false,
+    "draft": "SELECT product_category_description\nFROM Products\nJOIN product_characteristic_value ON Products.product_id = product_characteristic_value.product_id\nJOIN Characteristics ON product_characteristic_value.characteristic_id = Characteristics.characteristic_id\nWHERE product_description LIKE '%t%';",
+    "draft_err": "err:no_such_table",
+    "dh_pub": false,
+    "ast_fixed": true,
+    "gold_sql": "SELECT T1.product_category_description FROM ref_product_categories AS T1 JOIN products AS T2 ON T1.product_category_code  =  T2.product_category_code WHERE T2.product_description LIKE '%t%'",
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT Ref_Product_Categories.product_category_description FROM Products JOIN Ref_Product_Categories ON Products.product_category_code = Ref_Product_Categories.product_category_code WHERE Products.product_description LIKE '%t%'",
+        "votes": 4,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "train-fe5f1350463bb4e6",
+    "db_id": "csu_1",
+    "question": "What are the campuses that had between 600 and 1000 faculty members in 2004?",
+    "ordered": false,
+    "draft": "SELECT Campuses.Id\nFROM Campuses\nJOIN csu_fees ON Campuses.Id = csu_fees.Campus\nJOIN faculty ON Campuses.Id = faculty.Campus\nWHERE Year = 2004 AND Faculty.Faculty >= 600 AND Faculty.Faculty <= 1000;",
+    "draft_err": "err:ambiguous_col",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": "SELECT T1.campus FROM campuses AS t1 JOIN faculty AS t2 ON t1.id  =  t2.campus WHERE t2.faculty  >=  600 AND t2.faculty  <=  1000 AND T1.year  =  2004",
+    "unique_hints": [
+      {
+        "sql": "SELECT Campuses.Id AS Campus FROM Campuses JOIN faculty ON Campuses.Id = faculty.Campus WHERE faculty.Year = 2004 AND faculty.Faculty >= 600 AND faculty.Faculty <= 1000",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  }
+]

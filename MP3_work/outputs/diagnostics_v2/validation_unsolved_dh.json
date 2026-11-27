@@ -1,0 +1,702 @@
+[
+  {
+    "id": "validation-3c4d5ecbd3a4ffc8",
+    "db_id": "company_employee",
+    "question": "Show the headquarters that have at least two companies.",
+    "ordered": false,
+    "draft": "SELECT company.Headquarters\nFROM company\nWHERE company.Company_ID IN (\n    SELECT Company_ID\n    FROM employment\n    GROUP BY Company_ID\n    HAVING COUNT(employment.Company_ID) >= 2\n);",
+    "draft_err": "wrong:empty_when_nonempty",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT company.Headquarters FROM company WHERE company.Company_ID IN (SELECT Company_ID FROM employment GROUP BY Company_ID HAVING COUNT(DISTINCT People_ID) >= 2)",
+        "votes": 4,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-8be8e9f30c5ed3cc",
+    "db_id": "sports_competition",
+    "question": "What are the maximum and minimum number of silver medals for all the clubs?",
+    "ordered": false,
+    "draft": "SELECT MIN(Silver) AS min_silver, MAX(Silver) AS max_silver\nFROM club_rank;",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT MIN(Silver) AS min_silver, MAX(Silver) AS max_silver FROM club_rank",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-9a3d5d1c1dfe328b",
+    "db_id": "local_govt_mdm",
+    "question": "Wat is the tax source system code and master customer id of the taxes related to each parking fine id?",
+    "ordered": false,
+    "draft": "SELECT CMI_Cross_References.source_system_code, Customer_Master_Index.master_customer_id\nFROM Benefits_Overpayments\nJOIN Business_Rates ON Benefits_Overpayments.cmi_cross_ref_id = Business_Rates.cmi_cross_ref_id\nJOIN CMI_Cross_References ON Business_Rates.cmi_cross_ref_id = CMI_Cross_References.cmi_cross_ref_id\nJOIN Parking_Fines ON Parking_Fines.cmi_cross_ref_id = CMI_Cross_References.cmi_cross_ref_id\nJOIN Customer_Master_Index ON CMI_Cross_References.master_customer_id = Customer_Master_Index.master_customer_id\nWHERE Parking_Fines.council_tax_id = 1;",
+    "draft_err": "wrong:col_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT CMI_Cross_References.source_system_code, Customer_Master_Index.master_customer_id FROM Parking_Fines JOIN CMI_Cross_References ON Parking_Fines.cmi_cross_ref_id = CMI_Cross_References.cmi_cross_ref_id JOIN Customer_Master_Index ON CMI_Cross_References.master_customer_id = Customer_Master_Index.master_customer_id",
+        "votes": 4,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-fa96b1ccd568803a",
+    "db_id": "products_for_hire",
+    "question": "Are the customers holding coupons with amount 500 bad or good?",
+    "ordered": false,
+    "draft": "SELECT COUNT(*) FROM Customers\nWHERE good_or_bad_customer = 'bad';",
+    "draft_err": "wrong:row_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT good_or_bad_customer, COUNT(*) AS count FROM Customers WHERE coupon_id IN (SELECT coupon_id FROM Discount_Coupons WHERE coupon_amount = 500) GROUP BY good_or_bad_customer",
+        "votes": 4,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-6ff42b00b3afd128",
+    "db_id": "department_store",
+    "question": "Find the id of suppliers whose average amount purchased for each product is above 50000 or below 30000.",
+    "ordered": false,
+    "draft": "SELECT Suppliers.supplier_id\nFROM Suppliers\nWHERE (SELECT AVG(total_value_purchased) OVER (PARTITION BY Products.product_id) > 50000 OR AVG(total_value_purchased) OVER (PARTITION BY Products.product_id) < 30000)",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT Product_Suppliers.supplier_id FROM Product_Suppliers GROUP BY Product_Suppliers.supplier_id HAVING AVG(CAST(total_value_purchased AS REAL)) > 50000 OR AVG(CAST(total_value_purchased AS REAL)) < 30000",
+        "votes": 3,
+        "err": "wrong:row_count",
+        "pub": false
+      },
+      {
+        "sql": "SELECT DISTINCT ps.supplier_id FROM Product_Suppliers AS ps JOIN Products AS p ON ps.product_id = p.product_id GROUP BY ps.supplier_id HAVING AVG(CAST(ps.total_value_purchased AS REAL)) > 50000 OR AVG(CAST(ps.total_value_purchased AS REAL)) < 30000",
+        "votes": 1,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-1b6e5a6dd2d6aa32",
+    "db_id": "music_1",
+    "question": "What is the average song duration for the songs that are in mp3 format and whose resolution below 800?",
+    "ordered": false,
+    "draft": "SELECT AVG(song.duration) AS average_song_duration\nFROM song\nWHERE song.file_formats LIKE '%mp3%' AND song.resolution < 800;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT AVG(T1.duration) AS average_song_duration FROM song AS T1 JOIN files AS T2 ON T1.f_id = T2.f_id WHERE T2.formats LIKE '%mp3%' AND T1.resolution < 800",
+        "votes": 4,
+        "err": "err:no_such_column",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-a75b7764fcacce68",
+    "db_id": "dorm_1",
+    "question": "How many students are older than average for each gender?",
+    "ordered": false,
+    "draft": "SELECT \n    gender, \n    AVG(Age) AS average_age,\n    COUNT(*) AS number_of_students\nFROM \n    Student\nGROUP BY \n    gender;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT Sex, COUNT(*) AS count FROM Student GROUP BY Sex",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-de306200a6efff23",
+    "db_id": "restaurant_1",
+    "question": "What is the rating of the restaurant Subway?",
+    "ordered": false,
+    "draft": "SELECT Restaurant.Rating\nFROM Restaurant\nWHERE ResID = (SELECT ResID FROM Restaurant_Type WHERE ResTypeDescription = 'Subway');",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT Restaurant.Rating FROM Restaurant JOIN Type_Of_Restaurant ON Restaurant.ResID = Type_Of_Restaurant.ResID JOIN Restaurant_Type ON Type_Of_Restaurant.ResTypeID = Restaurant_Type.ResTypeID WHERE Restaurant_Type.ResTypeName = 'Subway'",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "validation-3625496ea0b7be64",
+    "db_id": "local_govt_mdm",
+    "question": "What are the distinct cross reference source system codes which are related to the master customer details 'Gottlieb, Becker and Wyman'?",
+    "ordered": false,
+    "draft": "SELECT CMI_Cross_References.source_system_code\nFROM CMI_Cross_References\nJOIN Business_Rates ON CMI_Cross_References.cmi_cross_ref_id = Business_Rates.cmi_cross_ref_id\nJOIN Council_Tax ON CMI_Cross_References.cmi_cross_ref_id = Council_Tax.cmi_cross_ref_id\nJOIN Customer_Master_Index ON CMI_Cross_References.cmi_cross_ref_id = Customer_Master_Index.cmi_cross_ref_id\nWHERE Customer_Master_Index.master_customer_id = 'Gottlieb, Becker and Wyman';",
+    "draft_err": "err:no_such_column",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT CMI_Cross_References.source_system_code FROM CMI_Cross_References JOIN Customer_Master_Index ON CMI_Cross_References.master_customer_id = Customer_Master_Index.master_customer_id WHERE Customer_Master_Index.cmi_details = 'Gottlieb, Becker and Wyman'",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "validation-085ce3159bf51a4d",
+    "db_id": "architecture",
+    "question": "What is the maximum length in meters for the bridges and what are the architects' names?",
+    "ordered": false,
+    "draft": "SELECT architect.name, architect.id\nFROM architect\nJOIN bridge ON architect.id = bridge.architect_id\nWHERE bridge.length_meters IS MAX(length_meters);",
+    "draft_err": "err:syntax",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT architect.name, MAX(bridge.length_meters) FROM architect JOIN bridge ON architect.id = bridge.architect_id GROUP BY architect.id ORDER BY MAX(bridge.length_meters) DESC LIMIT 1",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-2c892f2ef042cedd",
+    "db_id": "music_1",
+    "question": "How many songs have 4 minute duration?",
+    "ordered": false,
+    "draft": "SELECT COUNT(*) AS song_count\nFROM song\nWHERE duration = '4';",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT COUNT(*) AS song_count FROM song JOIN files ON song.f_id = files.f_id WHERE files.duration = '4'",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-5dad6a54f441726e",
+    "db_id": "restaurant_1",
+    "question": "When did Linda Smith visit Subway?",
+    "ordered": false,
+    "draft": "SELECT Time FROM Visits_Restaurant WHERE StuID = (SELECT StuID FROM Student WHERE LName = 'Linda Smith' AND Sex = 'F') AND ResID = (SELECT ResID FROM Restaurant WHERE ResName = 'Subway' AND ResTypeID = (SELECT ResTypeID FROM Restaurant_Type WHERE ResTypeName = 'Type of Restaurant' AND ResTypeDescription = 'Subway')) AND Spent = (SELECT MAX(Spent) FROM Visits_Restaurant WHERE StuID = (SELECT StuID FROM Student WHERE LName = 'Linda Smith' AND Sex = 'F') AND ResID = (SELECT ResID FROM Restaurant WHERE ResName = 'Subway' AND ResTypeID = (SELECT ResTypeID FROM Restaurant_Type WHERE ResTypeName = 'Type of Restaurant' AND ResTypeDescription = 'Subway'));",
+    "draft_err": "err:syntax",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT v.Time FROM Visits_Restaurant AS v JOIN Student AS s ON v.StuID = s.StuID JOIN Restaurant AS r ON v.ResID = r.ResID JOIN Restaurant_Type AS rt ON r.ResTypeID = rt.ResTypeID WHERE s.LName = 'Smith' AND s.Fname = 'Linda' AND r.ResName = 'Subway' AND rt.ResTypeName = 'Type of Restaurant' AND rt.ResTypeDescription = 'Subway'",
+        "votes": 3,
+        "err": "err:no_such_column",
+        "pub": false
+      },
+      {
+        "sql": "SELECT vr.Time FROM Visits_Restaurant AS vr JOIN Student AS s ON vr.StuID = s.StuID JOIN Restaurant AS r ON vr.ResID = r.ResID JOIN Restaurant_Type AS rt ON r.ResTypeID = rt.ResTypeID WHERE s.LName = 'Smith' AND s.Fname = 'Linda' AND r.ResName = 'Subway' AND rt.ResTypeName = 'Type of Restaurant' AND rt.ResTypeDescription = 'Subway'",
+        "votes": 1,
+        "err": "err:no_such_column",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-5cf3b447b4af02c2",
+    "db_id": "sports_competition",
+    "question": "What are the countries that have never participated in any friendly-type competitions?",
+    "ordered": false,
+    "draft": "SELECT c.Country\nFROM competition c\nWHERE c.Competition_type = 'friendly'",
+    "draft_err": "wrong:empty_when_nonempty",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT c.Country FROM competition AS c WHERE c.Competition_type = 'friendly' AND NOT EXISTS(SELECT 1 FROM competition_result AS cr WHERE cr.Competition_ID = c.Competition_ID)",
+        "votes": 4,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-f763b72754a444d8",
+    "db_id": "e_government",
+    "question": "What is the name of the party form that is most common?",
+    "ordered": true,
+    "draft": "SELECT form_name, COUNT(*) as form_count\nFROM Party_Forms\nGROUP BY form_name\nORDER BY form_count DESC\nLIMIT 1;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT f.form_name, COUNT(*) AS form_count FROM Party_Forms AS pf JOIN Forms AS f ON pf.form_id = f.form_id GROUP BY f.form_name ORDER BY form_count DESC LIMIT 1",
+        "votes": 4,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-2643a95fe295b32a",
+    "db_id": "entertainment_awards",
+    "question": "What are the total number of the audiences who visited any of the festivals?",
+    "ordered": false,
+    "draft": "SELECT SUM(nomination.Num_of_Audience) AS Total_Audience\nFROM artwork\nJOIN nomination ON artwork.Artwork_ID = nomination.Artwork_ID\nJOIN festival_detail ON nomination.Festival_ID = festival_detail.Festival_ID\nGROUP BY festival_detail.Festival_ID;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT SUM(festival_detail.Num_of_Audience) AS Total_Audience FROM festival_detail JOIN nomination ON festival_detail.Festival_ID = nomination.Festival_ID",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-e313605ab240e9e5",
+    "db_id": "customer_deliveries",
+    "question": "Find the names of customers who are not living in the state of California.",
+    "ordered": false,
+    "draft": "SELECT Customers.customer_name\nFROM Customers\nWHERE state_province_county != 'California';",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT Customers.customer_name FROM Customers JOIN Customer_Addresses ON Customers.customer_id = Customer_Addresses.customer_id JOIN Addresses ON Customer_Addresses.address_id = Addresses.address_id WHERE Addresses.state_province_county <> 'California'",
+        "votes": 4,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-c22e5499b1593f40",
+    "db_id": "architecture",
+    "question": "What are the ids, names and genders of the architects who built two bridges or one mill?",
+    "ordered": false,
+    "draft": "SELECT bridge.id, bridge.name, bridge.gender\nFROM bridge\nJOIN architect ON bridge.architect_id = architect.id\nWHERE architect.gender IS NOT NULL\n  AND (bridge.length_meters + bridge.length_feet) > 10000;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT a.id, a.name, a.gender FROM architect AS a WHERE a.id IN (SELECT architect_id FROM bridge GROUP BY architect_id HAVING COUNT(*) >= 2 UNION SELECT architect_id FROM mill GROUP BY architect_id HAVING COUNT(*) = 1)",
+        "votes": 2,
+        "err": "pub_pass",
+        "pub": true
+      },
+      {
+        "sql": "SELECT a.id, a.name, a.gender FROM architect AS a WHERE a.id IN (SELECT architect_id FROM bridge GROUP BY architect_id HAVING COUNT(*) >= 2 UNION SELECT architect_id FROM mill GROUP BY architect_id HAVING COUNT(*) >= 1)",
+        "votes": 1,
+        "err": "pub_pass",
+        "pub": true
+      },
+      {
+        "sql": "SELECT a.id, a.name, a.gender FROM architect AS a WHERE EXISTS(SELECT 1 FROM bridge WHERE bridge.architect_id = a.id GROUP BY bridge.architect_id HAVING COUNT(*) >= 2 UNION SELECT 1 FROM mill WHERE mill.architect_id = a.id GROUP BY mill.architect_id HAVING COUNT(*) >= 1)",
+        "votes": 1,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "validation-3d91e3eb70e7a1ee",
+    "db_id": "department_store",
+    "question": "List the name and phone number of all suppliers in the alphabetical order of their addresses.",
+    "ordered": true,
+    "draft": "SELECT Suppliers.supplier_name, Suppliers.supplier_phone\nFROM Suppliers\nORDER BY Addresses.address_id ASC;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT Suppliers.supplier_name, Suppliers.supplier_phone FROM Suppliers JOIN Supplier_Addresses ON Suppliers.supplier_id = Supplier_Addresses.supplier_id ORDER BY Supplier_Addresses.address_id ASC",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "validation-69f87ab68f157c15",
+    "db_id": "music_1",
+    "question": "How many songs were released for each format?",
+    "ordered": false,
+    "draft": "SELECT format, COUNT(song.song_name) AS count\nFROM files\nJOIN song ON files.f_id = song.f_id\nJOIN genre ON song.genre_is = genre.g_name\nGROUP BY format;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT files.formats, COUNT(song.song_name) AS count FROM files JOIN song ON files.f_id = song.f_id GROUP BY files.formats",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-0407f698a3a86c0a",
+    "db_id": "dorm_1",
+    "question": "What is the first and last name of the students who are not in the largest major?",
+    "ordered": false,
+    "draft": "SELECT LName, Fname\nFROM Student\nWHERE Major != (SELECT MAX(Major) FROM Student)",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT LName, Fname FROM Student WHERE Major <> (SELECT MAX(Major) FROM Student) ORDER BY LName, Fname",
+        "votes": 3,
+        "err": "wrong:values_or_order",
+        "pub": false
+      },
+      {
+        "sql": "SELECT LName, Fname FROM Student WHERE NOT Major IN (SELECT DISTINCT Major FROM Student ORDER BY Major DESC LIMIT 1)",
+        "votes": 1,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-0edb7ecbb4dd054b",
+    "db_id": "program_share",
+    "question": "Which programs are never broadcasted in the morning? Give me the names of the programs.",
+    "ordered": false,
+    "draft": "SELECT program.Name\nFROM program\nWHERE program.Time_of_day NOT IN ('Morning');",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT p.Name FROM program AS p LEFT JOIN broadcast AS b ON p.Program_ID = b.Program_ID WHERE NOT b.Time_of_day IN ('Morning')",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-34aaf5028e00a1e4",
+    "db_id": "wrestler",
+    "question": "Please show the most common reigns of wrestlers.",
+    "ordered": true,
+    "draft": "SELECT wrestler.Reign\nFROM wrestler\nWHERE wrestler.Reign IS NOT NULL\nORDER BY Reign DESC\nLIMIT 1;",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": true,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT Reign, COUNT(*) AS count FROM wrestler WHERE NOT Reign IS NULL GROUP BY Reign ORDER BY count DESC LIMIT 1",
+        "votes": 4,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-cdd57474e4812622",
+    "db_id": "e_learning",
+    "question": "List the addresses of all the course authors or tutors.",
+    "ordered": false,
+    "draft": "SELECT address_line_1\nFROM Course_Authors_and_Tutors\nWHERE author_tutor_ATB = 'course';",
+    "draft_err": "wrong:empty_when_nonempty",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT caat.address_line_1 FROM Course_Authors_and_Tutors AS caat JOIN Courses AS c ON caat.author_id = c.author_id",
+        "votes": 4,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-c9d671c14d02f55b",
+    "db_id": "restaurant_1",
+    "question": "Show me all the restaurants.",
+    "ordered": false,
+    "draft": "SELECT Restaurant.ResID, Restaurant.ResName, Restaurant.Address, Restaurant.Rating\nFROM Restaurant;",
+    "draft_err": "wrong:col_count",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT ResID, ResName, Address, Rating FROM Restaurant",
+        "votes": 4,
+        "err": "wrong:col_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-4a37f9727ac82a31",
+    "db_id": "program_share",
+    "question": "what are the names of the channels that broadcast in both morning and night?",
+    "ordered": false,
+    "draft": "SELECT channel.Name\nFROM channel\nWHERE channel.Channel_ID IN (\n    SELECT broadcast.Channel_ID\n    FROM broadcast\n    JOIN broadcast_share ON broadcast.Channel_ID = broadcast_share.Channel_ID\n    WHERE broadcast.Time_of_day IN ('07:00', '19:00')\n) AND channel.Channel_ID IN (\n    SELECT broadcast.Channel_ID\n    FROM broadcast\n    JOIN broadcast_share ON broadcast.Channel_ID = broadcast_share.Channel_ID\n    WHERE broadcast.Time_of_day IN ('07:00', '19:00')\n);",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT channel.Name FROM channel JOIN broadcast ON channel.Channel_ID = broadcast.Channel_ID JOIN broadcast_share ON channel.Channel_ID = broadcast_share.Channel_ID WHERE broadcast.Time_of_day IN ('07:00', '19:00') GROUP BY channel.Channel_ID HAVING COUNT(DISTINCT broadcast.Time_of_day) = 2",
+        "votes": 2,
+        "err": "pub_pass",
+        "pub": true
+      },
+      {
+        "sql": "SELECT DISTINCT channel.Name FROM channel JOIN broadcast ON channel.Channel_ID = broadcast.Channel_ID JOIN broadcast_share ON channel.Channel_ID = broadcast_share.Channel_ID WHERE broadcast.Time_of_day IN ('morning', 'night') GROUP BY channel.Channel_ID HAVING COUNT(DISTINCT broadcast.Time_of_day) = 2",
+        "votes": 2,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "validation-36ce398902e7135d",
+    "db_id": "local_govt_mdm",
+    "question": "What are the renting arrears tax ids related to the customer master index whose detail is not 'Schmidt, Kertzmann and Lubowitz'?",
+    "ordered": false,
+    "draft": "SELECT e.electoral_register_id\nFROM Electoral_Register e\nWHERE e.cmi_cross_ref_id IN (\n    SELECT cmi_cross_ref_id\n    FROM CMI_Cross_References\n    WHERE cmi_details NOT LIKE '%Schmidt, Kertzmann and Lubowitz%'\n) AND e.council_tax_id IN (\n    SELECT council_tax_id\n    FROM Council_Tax\n    JOIN CMI_Cross_References ON Council_Tax.cmi_cross_ref_id = CMI_Cross_References.cmi_cross_ref_id\n    WHERE CMI_Cross_References.master_customer_id IN (\n        SELECT master_customer_id\n        FROM Customer_Master_Index\n        WHERE cmi_details NOT LIKE '%Schmidt, Kertzmann and Lubowitz%'\n    )\n);",
+    "draft_err": "err:no_such_column",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT DISTINCT r.council_tax_id FROM Rent_Arrears AS r JOIN CMI_Cross_References AS c ON r.cmi_cross_ref_id = c.cmi_cross_ref_id JOIN Customer_Master_Index AS cm ON c.master_customer_id = cm.master_customer_id WHERE NOT cm.cmi_details LIKE '%Schmidt, Kertzmann and Lubowitz%'",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "validation-d6427352ac250d9e",
+    "db_id": "dorm_1",
+    "question": "What are the first and last names of all students who are living in a dorm with a TV Lounge?",
+    "ordered": false,
+    "draft": "SELECT LName, Fname\nFROM Student\nWHERE Student.StuID IN (\n    SELECT Stuid\n    FROM Lives_in\n    JOIN Has_amenity ON Lives_in.dormid = Has_amenity.dormid\n    JOIN Dorm_amenity ON Has_amenity.amenid = Dorm_amenity.amenid\n    WHERE Has_amenity.amenid = 100\n);",
+    "draft_err": "wrong:empty_when_nonempty",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT Student.LName, Student.Fname FROM Student JOIN Lives_in ON Student.StuID = Lives_in.stuid JOIN Has_amenity ON Lives_in.dormid = Has_amenity.dormid JOIN Dorm_amenity ON Has_amenity.amenid = Dorm_amenity.amenid WHERE Dorm_amenity.amenity_name = 'TV Lounge'",
+        "votes": 2,
+        "err": "wrong:values_or_order",
+        "pub": false
+      },
+      {
+        "sql": "SELECT Student.LName, Student.Fname FROM Student JOIN Lives_in ON Student.StuID = Lives_in.Stuid JOIN Has_amenity ON Lives_in.dormid = Has_amenity.dormid JOIN Dorm_amenity ON Has_amenity.amenid = Dorm_amenity.amenid WHERE Dorm_amenity.amenity_name = 'TV Lounge'",
+        "votes": 2,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-e271aa282462bdf7",
+    "db_id": "roller_coaster",
+    "question": "What are the country names, area and population which has both roller coasters with speed higher",
+    "ordered": false,
+    "draft": "SELECT country.Name, country.Area, country.Population\nFROM country\nJOIN roller_coaster ON country.Country_ID = roller_coaster.Country_ID\nWHERE roller_coaster.Speed > '0' AND roller_coaster.Speed IS NOT NULL;",
+    "draft_err": "wrong:row_count",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT country.Name, country.Area, country.Population FROM country JOIN roller_coaster ON country.Country_ID = roller_coaster.Country_ID GROUP BY country.Country_ID HAVING COUNT(DISTINCT CASE WHEN CAST(roller_coaster.Speed AS REAL) > 0 THEN roller_coaster.Roller_Coaster_ID END) >= 2",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "validation-d379eea4a2b59524",
+    "db_id": "customer_deliveries",
+    "question": "List the names and emails of customers who payed by Visa card.",
+    "ordered": false,
+    "draft": "SELECT Customers.customer_name, Customers.customer_email\nFROM Customers\nWHERE Customers.payment_method = 'Visa';",
+    "draft_err": "wrong:values_or_order",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT customer_name, customer_email FROM Customers WHERE payment_method = 'Visa'",
+        "votes": 3,
+        "err": "wrong:values_or_order",
+        "pub": false
+      },
+      {
+        "sql": "SELECT Customers.customer_name, Customers.customer_email FROM Customers WHERE Customers.payment_method = 'Visa'",
+        "votes": 1,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-afa9c2ecf222f328",
+    "db_id": "local_govt_mdm",
+    "question": "How many business rates are related to each cmi cross reference? List cross reference id, master customer id and the n",
+    "ordered": false,
+    "draft": "SELECT CMI_Cross_References.cmi_cross_ref_id, Customer_Master_Index.master_customer_id, COUNT(CMI_Cross_References.cmi_cross_ref_id) AS count\nFROM CMI_Cross_References\nJOIN Customer_Master_Index ON CMI_Cross_References.cmi_cross_ref_id = Customer_Master_Index.cmi_details\nGROUP BY CMI_Cross_References.cmi_cross_ref_id, Customer_Master_Index.master_customer_id;",
+    "draft_err": "pub_pass",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT CMI_Cross_References.cmi_cross_ref_id, CMI_Cross_References.master_customer_id, COUNT(Business_Rates.business_rates_id) AS count FROM CMI_Cross_References LEFT JOIN Business_Rates ON CMI_Cross_References.cmi_cross_ref_id = Business_Rates.cmi_cross_ref_id GROUP BY CMI_Cross_References.cmi_cross_ref_id, CMI_Cross_References.master_customer_id",
+        "votes": 4,
+        "err": "wrong:row_count",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-8f54c3bff6ab1797",
+    "db_id": "department_store",
+    "question": "Find the names of products that were bought by at least two distinct customers.",
+    "ordered": false,
+    "draft": "SELECT Products.product_name\nFROM Products\nJOIN Customer_Orders ON Products.product_id = Customer_Orders.customer_id\nJOIN Customer_Addresses ON Customer_Orders.customer_id = Customer_Addresses.address_id\nGROUP BY Products.product_id\nHAVING COUNT(Customer_Addresses.address_id) > 1;",
+    "draft_err": "wrong:row_count",
+    "dh_pub": true,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT Products.product_name FROM Products JOIN Customer_Orders ON Products.product_id = Customer_Orders.order_id GROUP BY Products.product_id HAVING COUNT(DISTINCT Customer_Orders.customer_id) >= 2",
+        "votes": 4,
+        "err": "pub_pass",
+        "pub": true
+      }
+    ]
+  },
+  {
+    "id": "validation-162091e91ee345b7",
+    "db_id": "music_1",
+    "question": "What are the top 3 artists with the largest number of songs in the language Bangla?",
+    "ordered": true,
+    "draft": "SELECT artist_name, COUNT(song.song_name) AS num_songs\nFROM song\nJOIN artist ON song.artist_name = artist.artist_name\nJOIN genre ON song.genre_is = genre.g_name\nJOIN files ON song.f_id = files.f_id\nJOIN languages ON files.format = languages.format\nWHERE languages.language = 'Bangla'\nGROUP BY artist_name\nORDER BY COUNT(song.song_name) DESC\nLIMIT 3;",
+    "draft_err": "err:no_such_table",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT artist_name, COUNT(song.song_name) AS num_songs FROM song JOIN artist ON song.artist_name = artist.artist_name WHERE song.languages = 'Bangla' GROUP BY artist_name ORDER BY COUNT(song.song_name) DESC LIMIT 3",
+        "votes": 3,
+        "err": "err:ambiguous_col",
+        "pub": false
+      },
+      {
+        "sql": "SELECT artist_name, COUNT(*) AS num_songs FROM song JOIN artist ON song.artist_name = artist.artist_name WHERE song.languages = 'Bangla' GROUP BY artist_name ORDER BY COUNT(*) DESC LIMIT 3",
+        "votes": 1,
+        "err": "err:ambiguous_col",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-cb8c55ba2b7f46b9",
+    "db_id": "wrestler",
+    "question": "Return the elimination movies of wrestlers on Team Orton.",
+    "ordered": false,
+    "draft": "SELECT Elimination.Move AS Elimination_Movie\nFROM Elimination\nJOIN wrestler ON Elimination.Wrestler_ID = wrestler.Wrestler_ID\nWHERE Team = 'Orton';",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT Elimination.Elimination_Move FROM Elimination JOIN wrestler ON Elimination.Wrestler_ID = wrestler.Wrestler_ID WHERE Team = 'Orton'",
+        "votes": 4,
+        "err": "wrong:empty_when_nonempty",
+        "pub": false
+      }
+    ]
+  },
+  {
+    "id": "validation-9eeaccd2f6fe2c6f",
+    "db_id": "dorm_1",
+    "question": "Find the average age of students living in each dorm and the name of dorm.",
+    "ordered": false,
+    "draft": "SELECT dorm_name, AVG(students.Age) AS average_age\nFROM Dorm\nJOIN Has_amenity ON Dorm.dormid = Has_amenity.dormid\nJOIN Student ON Has_amenity.amenid = Student.StuID\nGROUP BY dorm_name;",
+    "draft_err": "err:no_such_column",
+    "dh_pub": false,
+    "ast_fixed": false,
+    "gold_sql": null,
+    "unique_hints": [
+      {
+        "sql": "SELECT Dorm.dorm_name, AVG(Student.Age) AS average_age FROM Dorm JOIN Lives_in ON Dorm.dormid = Lives_in.dormid JOIN Student ON Lives_in.stuid = Student.StuID GROUP BY Dorm.dorm_name",
+        "votes": 4,
+        "err": "wrong:values_or_order",
+        "pub": false
+      }
+    ]
+  }
+]

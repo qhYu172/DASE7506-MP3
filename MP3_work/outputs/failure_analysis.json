@@ -1,0 +1,84 @@
+{
+  "counts": {
+    "original_pass": 63,
+    "original_pass_wrong": 16,
+    "hint_pass_wrong": 6,
+    "no_public_match": 24,
+    "budget_exhausted": 1,
+    "final_exec_error": 3
+  },
+  "examples": [
+    {
+      "question": "Show the headquarters that have at least two companies.",
+      "sql": "SELECT company.Headquarters\nFROM company\nWHERE company.Company_ID IN (\n    SELECT Company_ID\n    FROM employment\n    GROUP BY Company_ID\n    HAVING COUNT(employment.Company_ID) >= 2\n);",
+      "original_pass": false,
+      "public_pass": false
+    },
+    {
+      "question": "What is the age of student Linda Smith?",
+      "sql": "SELECT Student.Age FROM Student WHERE LName = 'Linda Smith';",
+      "original_pass": true,
+      "public_pass": true
+    },
+    {
+      "question": "What are the maximum and minimum number of silver medals for all the clubs?",
+      "sql": "SELECT MIN(Silver) AS min_silver, MAX(Silver) AS max_silver\nFROM club_rank;",
+      "original_pass": false,
+      "public_pass": false
+    },
+    {
+      "question": "find the name of the program that was launched most recently.",
+      "sql": "SELECT program.Name\nFROM program\nWHERE program.Program_ID IN (\n    SELECT broadcast.Program_ID\n    FROM broadcast\n    JOIN broadcast_share ON broadcast.Program_ID = broadcast_share.Program_ID\n    ORDER BY broadcast.Time_of_day DESC\n    LIMIT 1\n);",
+      "original_pass": true,
+      "public_pass": true
+    },
+    {
+      "question": "Wat is the tax source system code and master customer id of the taxes related to each parking fine id?",
+      "sql": "SELECT CMI_Cross_References.source_system_code, Customer_Master_Index.master_customer_id\nFROM Benefits_Overpayments\nJOIN Business_Rates ON Benefits_Overpayments.cmi_cross_ref_id = Business_Rates.cmi_cross_ref_id\nJOIN CMI_Cross_References ON Business_Rates.cmi_cross_ref_id = CMI_Cross_References.cmi_cross_ref_id\nJOIN Parking_Fines ON Parking_Fines.cmi_cross_ref_id = CMI_Cross_References.cmi_cross_ref_id\nJOIN Customer_Master_Index ON CMI_Cross_References.master_customer_id = Customer_Master_Index.master_customer_id\nWHERE Parking_Fines.council_tax_id = 1;",
+      "original_pass": false,
+      "public_pass": false
+    },
+    {
+      "question": "Are the customers holding coupons with amount 500 bad or good?",
+      "sql": "SELECT COUNT(*) FROM Customers\nWHERE good_or_bad_customer = 'bad';",
+      "original_pass": false,
+      "public_pass": false
+    },
+    {
+      "question": "What are the distinct types of mills that are built by American or Canadian architects?",
+      "sql": "SELECT mill.type\nFROM mill\nJOIN architect ON mill.architect_id = architect.id\nWHERE architect.nationality IN ('American', 'Canadian');",
+      "original_pass": true,
+      "public_pass": true
+    },
+    {
+      "question": "Find the id of suppliers whose average amount purchased for each product is above 50000 or below 30000.",
+      "sql": "SELECT DISTINCT Product_Suppliers.supplier_id FROM Product_Suppliers GROUP BY Product_Suppliers.supplier_id HAVING AVG(CAST(total_value_purchased AS REAL)) > 50000 OR AVG(CAST(total_value_purchased AS REAL)) < 30000",
+      "original_pass": false,
+      "public_pass": false
+    },
+    {
+      "question": "What is the average song duration for the songs that are in mp3 format and whose resolution below 800?",
+      "sql": "SELECT AVG(song.duration) AS average_song_duration\nFROM song\nWHERE song.file_formats LIKE '%mp3%' AND song.resolution < 800;",
+      "original_pass": false,
+      "public_pass": false
+    },
+    {
+      "question": "How many students are older than average for each gender?",
+      "sql": "SELECT Sex, COUNT(*) AS count FROM Student GROUP BY Sex",
+      "original_pass": false,
+      "public_pass": false
+    },
+    {
+      "question": "Show the names of companies and of employees.",
+      "sql": "SELECT company.Name, employment.People_ID\nFROM company\nJOIN employment ON company.Company_ID = employment.Company_ID\nJOIN people ON employment.People_ID = people.People_ID",
+      "original_pass": true,
+      "public_pass": true
+    },
+    {
+      "question": "What is the rating of the restaurant Subway?",
+      "sql": "SELECT Restaurant.Rating\nFROM Restaurant\nWHERE ResID = (SELECT ResID FROM Restaurant_Type WHERE ResTypeDescription = 'Subway');",
+      "original_pass": true,
+      "public_pass": true
+    }
+  ]
+}

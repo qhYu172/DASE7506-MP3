@@ -1,0 +1,32 @@
+[
+  {
+    "name": "A2",
+    "correct": 74,
+    "gains": 0,
+    "losses": 0,
+    "mean_calls": 2.2416666666666667,
+    "p95_calls": 5,
+    "max_calls": 8,
+    "seconds": 23.329390900000362
+  },
+  {
+    "name": "P1",
+    "correct": 74,
+    "gains": 0,
+    "losses": 0,
+    "mean_calls": 4.025,
+    "p95_calls": 7,
+    "max_calls": 8,
+    "seconds": 30.867166399999405
+  },
+  {
+    "name": "P2",
+    "correct": 83,
+    "gains": 12,
+    "losses": 3,
+    "mean_calls": 4.025,
+    "p95_calls": 7,
+    "max_calls": 8,
+    "seconds": 31.578051999999843
+  }
+]

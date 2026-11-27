@@ -1,0 +1,105 @@
+[
+  {
+    "id": "train-87ebece5bcb602cb",
+    "db_id": "cre_Docs_and_Epenses",
+    "question": "How many budget types do we have?",
+    "ordered": false,
+    "draft_3": true,
+    "gold_sql": "SELECT count(*) FROM Ref_budget_codes",
+    "candidates": [
+      {
+        "sql": "SELECT COUNT(*) FROM Ref_Budget_Codes",
+        "src": "draft",
+        "votes": 0,
+        "all3": true,
+        "row_count": 1
+      },
+      {
+        "sql": "SELECT COUNT(DISTINCT Budget_Type_Code) FROM Documents_with_Expenses",
+        "src": "hint",
+        "votes": 4,
+        "all3": false,
+        "row_count": 1
+      }
+    ]
+  },
+  {
+    "id": "train-3875922144161242",
+    "db_id": "cre_Theme_park",
+    "question": "What are the price ranges of hotels?",
+    "ordered": false,
+    "draft_3": true,
+    "gold_sql": "SELECT price_range FROM HOTELS",
+    "candidates": [
+      {
+        "sql": "SELECT price_range FROM Hotels",
+        "src": "draft",
+        "votes": 0,
+        "all3": true,
+        "row_count": 1
+      },
+      {
+        "sql": "SELECT DISTINCT price_range FROM Hotels WHERE NOT price_range IS NULL",
+        "src": "hint",
+        "votes": 3,
+        "all3": false,
+        "row_count": 1
+      },
+      {
+        "sql": "SELECT DISTINCT price_range FROM Hotels",
+        "src": "hint",
+        "votes": 1,
+        "all3": false,
+        "row_count": 1
+      }
+    ]
+  },
+  {
+    "id": "train-928911d7af2b12d6",
+    "db_id": "theme_gallery",
+    "question": "Show theme and year for all exhibitions with ticket prices lower than 15.",
+    "ordered": false,
+    "draft_3": true,
+    "gold_sql": "SELECT theme ,  YEAR FROM exhibition WHERE ticket_price  <  15",
+    "candidates": [
+      {
+        "sql": "SELECT exhibition.Theme, exhibition.Year FROM exhibition WHERE exhibition.Ticket_Price < 15",
+        "src": "draft",
+        "votes": 0,
+        "all3": true,
+        "row_count": 0
+      },
+      {
+        "sql": "SELECT e.Theme, e.Year FROM exhibition AS e JOIN exhibition_record AS er ON e.Exhibition_ID = er.Exhibition_ID WHERE e.Ticket_Price < 15",
+        "src": "hint",
+        "votes": 4,
+        "all3": false,
+        "row_count": 0
+      }
+    ]
+  },
+  {
+    "id": "train-653d8d6d7efce13e",
+    "db_id": "hospital_1",
+    "question": "What are names of patients who made an appointment?",
+    "ordered": false,
+    "draft_3": true,
+    "gold_sql": "SELECT name FROM appointment AS T1 JOIN patient AS T2 ON T1.patient  =  T2.ssn",
+    "candidates": [
+      {
+        "sql": "SELECT Patient.Name FROM Appointment JOIN Patient ON Appointment.Patient = Patient.SSN",
+        "src": "draft",
+        "votes": 0,
+        "all3": true,
+        "row_count": 0
+      },
+      {
+        "sql": "SELECT DISTINCT Patient.Name FROM Appointment JOIN Patient ON Appointment.Patient = Patient.SSN",
+        "src": "hint",
+        "votes": 4,
+        "all3": false,
+        "row_count": 0
+      }
+    ]
+  }
+]

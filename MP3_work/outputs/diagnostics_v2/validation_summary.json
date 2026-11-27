@@ -1,0 +1,59 @@
+{
+  "split": "validation",
+  "elapsed_sec": 3.08,
+  "stats": {
+    "n": 120,
+    "draft_pub": 63,
+    "draft_3": 47,
+    "draft_false_pass": 16,
+    "hint_pub": 91,
+    "hint_3": 81,
+    "dh_pub": 95,
+    "dh_3": 86,
+    "dha_3": 87,
+    "unsolved_dh": 34,
+    "unsolved_dh_no_pub_pass": 25,
+    "solvable_dh": 86,
+    "solvable_dh_multi_pub_pass": 44,
+    "solvable_dh_multi_consensus_ok": 40,
+    "solvable_dh_unique_pub_pass": 42,
+    "unsolved_dh_has_false_pass": 9
+  },
+  "rates_pct": {
+    "draft_3": 39.17,
+    "hint_oracle_3": 67.5,
+    "draft_or_hint_oracle_3": 71.67,
+    "draft_or_hint_or_basic_ast_oracle_3": 72.5,
+    "draft_or_hint_pub_oracle": 79.17
+  },
+  "draft_vs_hint_truth_matrix": {
+    "draft=False_hint=False": 34,
+    "draft=False_hint=True": 39,
+    "draft=True_hint=False": 5,
+    "draft=True_hint=True": 42
+  },
+  "err_types_draft": {
+    "pub_pass": 63,
+    "err:no_such_column": 23,
+    "wrong:row_count": 10,
+    "wrong:values_or_order": 7,
+    "wrong:empty_when_nonempty": 6,
+    "wrong:col_count": 4,
+    "err:syntax": 2,
+    "err:ambiguous_col": 2,
+    "err:aggregate": 2,
+    "err:no_such_table": 1
+  },
+  "err_types_unsolved_dh": {
+    "wrong:values_or_order": 11,
+    "all_pub_pass_are_false_pass": 9,
+    "wrong:empty_when_nonempty": 5,
+    "wrong:col_count": 3,
+    "wrong:row_count": 3,
+    "err:no_such_column": 1,
+    "err:syntax": 1,
+    "err:no_such_table": 1
+  },
+  "selection_gap_count": 4,
+  "unsolved_dh_count": 34
+}

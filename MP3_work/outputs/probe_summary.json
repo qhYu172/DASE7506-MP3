@@ -1,0 +1,29 @@
+[
+  {
+    "correct": 74,
+    "n": 120,
+    "accuracy": 61.666666666666664,
+    "mean_tool_calls": 4.025,
+    "scoring_seconds": 20.098916899999494,
+    "name": "P1",
+    "split": "validation"
+  },
+  {
+    "correct": 354,
+    "n": 480,
+    "accuracy": 73.75,
+    "mean_tool_calls": 4.01875,
+    "scoring_seconds": 80.30734240000038,
+    "name": "P2",
+    "split": "train"
+  },
+  {
+    "correct": 83,
+    "n": 120,
+    "accuracy": 69.16666666666667,
+    "mean_tool_calls": 4.025,
+    "scoring_seconds": 20.674639799999568,
+    "name": "P2",
+    "split": "validation"
+  }
+]

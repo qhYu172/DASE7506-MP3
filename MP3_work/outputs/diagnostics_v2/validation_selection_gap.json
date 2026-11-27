@@ -1,0 +1,112 @@
+[
+  {
+    "id": "validation-ab68d815813fb4b7",
+    "db_id": "journal_committee",
+    "question": "Show the names of editors that are on the committee of journals with sales bigger than 3000.",
+    "ordered": false,
+    "draft_3": true,
+    "gold_sql": null,
+    "candidates": [
+      {
+        "sql": "SELECT editor.Name FROM editor JOIN journal_committee ON editor.Editor_ID = journal_committee.Editor_ID JOIN journal ON journal_committee.Journal_ID = journal.Journal_ID WHERE journal.Sales > 3000",
+        "src": "draft",
+        "votes": 0,
+        "all3": true,
+        "row_count": 1
+      },
+      {
+        "sql": "SELECT DISTINCT editor.Name FROM editor JOIN journal_committee ON editor.Editor_ID = journal_committee.Editor_ID JOIN journal ON journal_committee.Journal_ID = journal.Journal_ID WHERE journal.Sales > 3000",
+        "src": "hint",
+        "votes": 4,
+        "all3": false,
+        "row_count": 1
+      }
+    ]
+  },
+  {
+    "id": "validation-f76a31ffe49ff88d",
+    "db_id": "e_government",
+    "question": "What is the last name of the first individual contacted from the organization with the maximum UK Vat number across all organizations?",
+    "ordered": true,
+    "draft_3": false,
+    "gold_sql": null,
+    "candidates": [
+      {
+        "sql": "SELECT individual_last_name FROM Individuals JOIN Organization_Contact_Individuals ON Individuals.individual_id = Organization_Contact_Individuals.individual_id JOIN Organizations ON Organization_Contact_Individuals.organization_id = Organizations.organization_id WHERE Organizations.uk_vat_number = (SELECT MAX(uk_vat_number) FROM Organizations)",
+        "src": "draft",
+        "votes": 0,
+        "all3": false,
+        "row_count": 1
+      },
+      {
+        "sql": "SELECT i.individual_last_name FROM Individuals AS i JOIN Organization_Contact_Individuals AS oci ON i.individual_id = oci.individual_id JOIN Organizations AS o ON oci.organization_id = o.organization_id WHERE o.uk_vat_number = (SELECT MAX(uk_vat_number) FROM Organizations) ORDER BY oci.date_contact_from LIMIT 1",
+        "src": "hint",
+        "votes": 3,
+        "all3": false,
+        "row_count": 1
+      },
+      {
+        "sql": "SELECT i.individual_last_name FROM Individuals AS i JOIN Organization_Contact_Individuals AS oci ON i.individual_id = oci.individual_id JOIN Organizations AS o ON oci.organization_id = o.organization_id WHERE o.uk_vat_number = (SELECT MAX(uk_vat_number) FROM Organizations) ORDER BY i.individual_id LIMIT 1",
+        "src": "hint",
+        "votes": 1,
+        "all3": true,
+        "row_count": 1
+      }
+    ]
+  },
+  {
+    "id": "validation-f1a67e3024ea10f2",
+    "db_id": "program_share",
+    "question": "How many distinct programs are broadcast at \"Night\" time?",
+    "ordered": false,
+    "draft_3": false,
+    "gold_sql": null,
+    "candidates": [
+      {
+        "sql": "SELECT COUNT(DISTINCT b.Program_ID) AS distinct_programs FROM broadcast AS b JOIN channel AS c ON b.Channel_ID = c.Channel_ID WHERE b.Time_of_day = 'Night'",
+        "src": "hint",
+        "votes": 1,
+        "all3": true,
+        "row_count": 1
+      },
+      {
+        "sql": "SELECT COUNT(DISTINCT b.Program_ID) AS distinct_programs FROM broadcast AS b JOIN channel AS ch ON b.Channel_ID = ch.Channel_ID WHERE b.Time_of_day = 'Night'",
+        "src": "hint",
+        "votes": 1,
+        "all3": true,
+        "row_count": 1
+      },
+      {
+        "sql": "SELECT COUNT(DISTINCT b.Program_ID) AS distinct_programs FROM broadcast AS b JOIN broadcast_share AS bs ON b.Channel_ID = bs.Channel_ID AND b.Program_ID = bs.Program_ID WHERE b.Time_of_day = 'Night'",
+        "src": "hint",
+        "votes": 2,
+        "all3": false,
+        "row_count": 1
+      }
+    ]
+  },
+  {
+    "id": "validation-e53b4e10a90eb2c7",
+    "db_id": "local_govt_mdm",
+    "question": "How many council taxes are collected for renting arrears ?",
+    "ordered": false,
+    "draft_3": true,
+    "gold_sql": null,
+    "candidates": [
+      {
+        "sql": "SELECT COUNT(DISTINCT council_tax_id) FROM Rent_Arrears",
+        "src": "draft",
+        "votes": 0,
+        "all3": true,
+        "row_count": 1
+      },
+      {
+        "sql": "SELECT COUNT(DISTINCT r.council_tax_id) FROM Rent_Arrears AS r JOIN Council_Tax AS ct ON r.council_tax_id = ct.council_tax_id",
+        "src": "hint",
+        "votes": 4,
+        "all3": false,
+        "row_count": 1
+      }
+    ]
+  }
+]

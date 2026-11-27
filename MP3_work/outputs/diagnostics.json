@@ -1,0 +1,32 @@
+{
+  "B0": {
+    "public_example_passes": null,
+    "max_calls": 0,
+    "p95_calls": 0,
+    "prediction_seconds": 0.018815500000528118
+  },
+  "B1": {
+    "public_example_passes": 95,
+    "max_calls": 4,
+    "p95_calls": 4,
+    "prediction_seconds": 4.962806599999567
+  },
+  "H": {
+    "public_example_passes": 96,
+    "max_calls": 8,
+    "p95_calls": 5,
+    "prediction_seconds": 6.5600891000003685
+  },
+  "A1": {
+    "public_example_passes": 95,
+    "max_calls": 4,
+    "p95_calls": 4,
+    "prediction_seconds": 5.395796699999664
+  },
+  "A2": {
+    "public_example_passes": 96,
+    "max_calls": 8,
+    "p95_calls": 5,
+    "prediction_seconds": 6.436954599999808
+  }
+}
