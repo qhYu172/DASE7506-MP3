@@ -1,0 +1,7 @@
+{
+  "use_llm": true,
+  "use_llm_verify": false,
+  "max_new_tokens": 768,
+  "max_llm_calls": 4,
+  "base_model_id": "cycloneboy/SLM-SQL-0.6B@88f5b943278482ac9bc7a1ac631c926266f6541f"
+}

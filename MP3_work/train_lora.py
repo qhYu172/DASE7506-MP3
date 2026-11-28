@@ -86,14 +86,17 @@ def collate_fn(batch, pad_id):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--epochs", type=int, default=3)
-    parser.add_argument("--lr", type=float, default=2e-4)
-    parser.add_argument("--rank", type=int, default=32)
-    parser.add_argument("--alpha", type=int, default=64)
+    parser.add_argument("--data-path", type=Path, default=DATA_PATH)
+    parser.add_argument("--epochs", type=int, default=2)
+    parser.add_argument("--lr", type=float, default=1.2e-4)
+    parser.add_argument("--rank", type=int, default=16)
+    parser.add_argument("--alpha", type=int, default=32)
+    parser.add_argument("--dropout", type=float, default=0.10)
+    parser.add_argument("--weight-decay", type=float, default=0.05)
     parser.add_argument("--grad-accum", type=int, default=8)
     parser.add_argument("--max-len", type=int, default=1536)
     parser.add_argument("--seed", type=int, default=7506)
-    parser.add_argument("--out-name", type=str, default="qwen3_06b_lora_r32_e3")
+    parser.add_argument("--out-name", type=str, default="qwen3_06b_lora_v2_r16_e2")
     args = parser.parse_args()
 
     random.seed(args.seed)
@@ -126,7 +129,7 @@ def main():
     lora_cfg = LoraConfig(
         r=args.rank,
         lora_alpha=args.alpha,
-        lora_dropout=0.05,
+        lora_dropout=args.dropout,
         bias="none",
         task_type="CAUSAL_LM",
         target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
@@ -144,7 +147,7 @@ def main():
     trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
     assert total_params <= 1_000_000_000, f"Exceeded 1B param limit: {total_params}"
 
-    dataset = SqlRepairDataset(DATA_PATH, tokenizer, max_len=args.max_len)
+    dataset = SqlRepairDataset(args.data_path, tokenizer, max_len=args.max_len)
     loader = DataLoader(
         dataset,
         batch_size=1,
@@ -155,7 +158,7 @@ def main():
     optimizer = torch.optim.AdamW(
         [p for p in model.parameters() if p.requires_grad],
         lr=args.lr,
-        weight_decay=0.01,
+        weight_decay=args.weight_decay,
     )
     total_steps = math.ceil(len(loader) / args.grad_accum) * args.epochs
     warmup_steps = max(10, int(0.06 * total_steps))
@@ -218,7 +221,7 @@ def main():
         "base_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
         "total_params": total_params,
         "trainable_params": trainable_params,
-        "args": vars(args),
+        "args": {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items()},
         "n_samples": len(dataset),
         "total_seconds": round(time.perf_counter() - t_start, 2),
         "history": history,

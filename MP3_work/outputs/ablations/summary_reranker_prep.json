@@ -1,0 +1,24 @@
+[
+  {
+    "name": "v4_lora_v3_ep2_redflag_sc3",
+    "split": "validation",
+    "correct": 103,
+    "n": 120,
+    "accuracy": 85.8333,
+    "mean_tool_calls": 4.8,
+    "llm_calls": 190,
+    "pred_score_wall_sec": 412.4,
+    "scoring_sec": 16.58
+  },
+  {
+    "name": "v4_lora_v3_ep2_redflag_train_pool",
+    "split": "train",
+    "correct": 454,
+    "n": 480,
+    "accuracy": 94.5833,
+    "mean_tool_calls": 4.6146,
+    "llm_calls": 385,
+    "pred_score_wall_sec": 867.25,
+    "scoring_sec": 65.0
+  }
+]

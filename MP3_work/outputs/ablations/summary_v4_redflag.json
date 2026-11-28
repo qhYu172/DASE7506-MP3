@@ -1,0 +1,46 @@
+[
+  {
+    "name": "v4_lora_v1_ep3_redflag",
+    "split": "validation",
+    "correct": 100,
+    "n": 120,
+    "accuracy": 83.3333,
+    "mean_tool_calls": 4.8167,
+    "llm_calls": 118,
+    "pred_score_wall_sec": 253.89,
+    "scoring_sec": 16.2
+  },
+  {
+    "name": "v4_lora_v3_ep2_redflag",
+    "split": "validation",
+    "correct": 103,
+    "n": 120,
+    "accuracy": 85.8333,
+    "mean_tool_calls": 4.7833,
+    "llm_calls": 116,
+    "pred_score_wall_sec": 249.0,
+    "scoring_sec": 16.55
+  },
+  {
+    "name": "v4_lora_v3_ep2_redflag_lp",
+    "split": "validation",
+    "correct": 102,
+    "n": 120,
+    "accuracy": 85.0,
+    "mean_tool_calls": 4.7833,
+    "llm_calls": 269,
+    "pred_score_wall_sec": 267.7,
+    "scoring_sec": 17.13
+  },
+  {
+    "name": "v4_lora_v3_ep2_redflag_hi_bonus",
+    "split": "validation",
+    "correct": 100,
+    "n": 120,
+    "accuracy": 83.3333,
+    "mean_tool_calls": 4.7833,
+    "llm_calls": 116,
+    "pred_score_wall_sec": 252.97,
+    "scoring_sec": 16.62
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "name": "slm05b_repair_only",
+    "split": "validation",
+    "correct": 99,
+    "n": 120,
+    "accuracy": 82.5,
+    "mean_tool_calls": 3.6833,
+    "llm_calls": 32,
+    "wall_sec": 256.22,
+    "scoring_sec": 15.4
+  },
+  {
+    "name": "slm05b_empty_verify_gen",
+    "split": "validation",
+    "correct": 100,
+    "n": 120,
+    "accuracy": 83.3333,
+    "mean_tool_calls": 4.3083,
+    "llm_calls": 82,
+    "wall_sec": 606.5,
+    "scoring_sec": 16.15
+  },
+  {
+    "name": "slm05b_allrisky_verify_gen",
+    "split": "validation",
+    "correct": 101,
+    "n": 120,
+    "accuracy": 84.1667,
+    "mean_tool_calls": 4.8083,
+    "llm_calls": 116,
+    "wall_sec": 854.01,
+    "scoring_sec": 23.0
+  }
+]

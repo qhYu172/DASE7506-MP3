@@ -1,0 +1,35 @@
+[
+  {
+    "name": "lp_v2_ep2_empty_w6",
+    "split": "validation",
+    "correct": 101,
+    "n": 120,
+    "accuracy": 84.1667,
+    "mean_tool_calls": 4.4,
+    "llm_calls": 142,
+    "pred_score_wall_sec": 202.02,
+    "scoring_sec": 16.28
+  },
+  {
+    "name": "lp_v2_ep2_all_w6",
+    "split": "validation",
+    "correct": 98,
+    "n": 120,
+    "accuracy": 81.6667,
+    "mean_tool_calls": 4.8917,
+    "llm_calls": 263,
+    "pred_score_wall_sec": 259.68,
+    "scoring_sec": 17.01
+  },
+  {
+    "name": "lp_v2_ep2_empty_w12",
+    "split": "validation",
+    "correct": 101,
+    "n": 120,
+    "accuracy": 84.1667,
+    "mean_tool_calls": 4.4,
+    "llm_calls": 142,
+    "pred_score_wall_sec": 199.22,
+    "scoring_sec": 16.24
+  }
+]

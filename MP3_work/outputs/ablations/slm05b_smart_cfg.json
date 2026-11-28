@@ -1,0 +1,11 @@
+{
+  "use_llm": true,
+  "use_llm_verify": true,
+  "verify_policy": "smart",
+  "verify_mode": "generate",
+  "max_new_tokens": 640,
+  "max_llm_calls": 4,
+  "empty_vote_weight": 0.8,
+  "slm_verify_bonus": 6.5,
+  "base_model_id": "cycloneboy/SLM-SQL-0.5B@17386d1ded273a9d8556515177d6dd583417178e"
+}

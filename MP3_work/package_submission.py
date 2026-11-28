@@ -46,6 +46,7 @@ def build_packages(config_path: Path, pred_path: Path, score_path: Path, adapter
         (SUBMISSION / "cpu_harness_v2.py", "submission/cpu_harness_v2.py"),
         (SUBMISSION / "hybrid_agent.py", "submission/hybrid_agent.py"),
         (SUBMISSION / "prompt_utils.py", "submission/prompt_utils.py"),
+        (SUBMISSION / "reranker.py", "submission/reranker.py"),
         (config_path, "submission/config.json"),
         (OFFICIAL / "NOTICE", "NOTICE"),
         (OFFICIAL / "requirements.txt", "requirements.txt"),
@@ -65,6 +66,9 @@ def build_packages(config_path: Path, pred_path: Path, score_path: Path, adapter
     llm_audit = ROOT / "outputs" / "test-llm-audit.jsonl"
     if llm_audit.exists():
         include_files.append((llm_audit, "records/test-llm-audit.jsonl"))
+    rr_w = SUBMISSION / "reranker_weights.json"
+    if rr_w.exists():
+        include_files.append((rr_w, "submission/reranker_weights.json"))
 
     with zipfile.ZipFile(src_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for src, arc in include_files:

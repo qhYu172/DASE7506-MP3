@@ -1,0 +1,10 @@
+{
+  "use_llm": true,
+  "use_llm_verify": true,
+  "verify_only_empty": false,
+  "verify_mode": "generate",
+  "max_new_tokens": 768,
+  "max_llm_calls": 4,
+  "empty_vote_weight": 0.8,
+  "slm_verify_bonus": 6.5
+}

@@ -1,0 +1,46 @@
+[
+  {
+    "name": "slm05b_smart",
+    "split": "validation",
+    "correct": 101,
+    "n": 120,
+    "accuracy": 84.1667,
+    "mean_tool_calls": 4.3667,
+    "llm_calls": 86,
+    "wall_sec": 622.31,
+    "scoring_sec": 16.65
+  },
+  {
+    "name": "slm06b_strict_empty",
+    "split": "validation",
+    "correct": 101,
+    "n": 120,
+    "accuracy": 84.1667,
+    "mean_tool_calls": 4.1667,
+    "llm_calls": 62,
+    "wall_sec": 728.12,
+    "scoring_sec": 16.17
+  },
+  {
+    "name": "slm05b_smart_gpu",
+    "split": "test",
+    "correct": 190,
+    "n": 240,
+    "accuracy": 79.1667,
+    "mean_tool_calls": 4.2917,
+    "llm_calls": 157,
+    "wall_sec": 1151.61,
+    "scoring_sec": 31.71
+  },
+  {
+    "name": "slm06b_strict_empty_gpu",
+    "split": "test",
+    "correct": 193,
+    "n": 240,
+    "accuracy": 80.4167,
+    "mean_tool_calls": 4.1708,
+    "llm_calls": 120,
+    "wall_sec": 1383.05,
+    "scoring_sec": 32.51
+  }
+]

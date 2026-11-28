@@ -1,0 +1,24 @@
+[
+  {
+    "name": "dual_v2_ep2_empty_risky",
+    "split": "validation",
+    "correct": 99,
+    "n": 120,
+    "accuracy": 82.5,
+    "mean_tool_calls": 4.5417,
+    "llm_calls": 116,
+    "pred_score_wall_sec": 282.47,
+    "scoring_sec": 16.18
+  },
+  {
+    "name": "dual_v2_ep2_all_risky",
+    "split": "validation",
+    "correct": 99,
+    "n": 120,
+    "accuracy": 82.5,
+    "mean_tool_calls": 5.1417,
+    "llm_calls": 184,
+    "pred_score_wall_sec": 398.22,
+    "scoring_sec": 18.39
+  }
+]

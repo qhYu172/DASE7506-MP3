@@ -19,12 +19,21 @@ MP3_work/official/
 **/*.pth
 **/*.safetensors
 MP3_work/deliverables/*.zip
-MP3_work/outputs/sft_train.jsonl
+MP3_work/outputs/sft_train*.jsonl
+MP3_work/outputs/dpo_train*.jsonl
 MP3_work/outputs/test-llm-audit.jsonl
-MP3_work/outputs/archive_A2_*.json
+MP3_work/outputs/test-*-llm-audit.jsonl
+MP3_work/outputs/test_v*.json
+MP3_work/outputs/archive_*.json
 MP3_work/outputs/cpu_v2_*.json
 MP3_work/outputs/ablations/*_validation.json
 MP3_work/outputs/ablations/*_validation_score.json
+MP3_work/outputs/ablations/*_train.json
+MP3_work/outputs/ablations/*_train_score.json
+MP3_work/outputs/ablations/*_test.json
+MP3_work/outputs/ablations/*_test_score.json
+MP3_work/outputs/ablations/*_val.json
+MP3_work/outputs/ablations/*_val_score.json
 MP3_work/outputs/ablations/*_llm.jsonl
 
 # Large intermediate prediction traces & raw logs

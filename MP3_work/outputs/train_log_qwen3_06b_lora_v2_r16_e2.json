@@ -1,0 +1,33 @@
+{
+  "base_repo": "Qwen/Qwen3-0.6B",
+  "base_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "total_params": 606142464,
+  "trainable_params": 10092544,
+  "args": {
+    "data_path": "D:\\HKU\\7506\\Project\\MP3_SQL_Repair_Agent\\MP3_work\\outputs\\sft_train_v2.jsonl",
+    "epochs": 2,
+    "lr": 0.00012,
+    "rank": 16,
+    "alpha": 32,
+    "dropout": 0.1,
+    "weight_decay": 0.05,
+    "grad_accum": 8,
+    "max_len": 1536,
+    "seed": 7506,
+    "out_name": "qwen3_06b_lora_v2_r16_e2"
+  },
+  "n_samples": 1839,
+  "total_seconds": 1322.15,
+  "history": [
+    {
+      "epoch": 1,
+      "avg_loss": 0.17033,
+      "seconds": 696.3
+    },
+    {
+      "epoch": 2,
+      "avg_loss": 0.02348,
+      "seconds": 625.68
+    }
+  ]
+}

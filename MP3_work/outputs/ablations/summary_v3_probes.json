@@ -1,0 +1,46 @@
+[
+  {
+    "name": "probe_base_thinking_repair",
+    "split": "validation",
+    "correct": 96,
+    "n": 120,
+    "accuracy": 80.0,
+    "mean_tool_calls": 3.7167,
+    "llm_calls": 28,
+    "pred_score_wall_sec": 436.53,
+    "scoring_sec": 15.66
+  },
+  {
+    "name": "probe_v3fix_v2_ep2",
+    "split": "validation",
+    "correct": 100,
+    "n": 120,
+    "accuracy": 83.3333,
+    "mean_tool_calls": 4.8917,
+    "llm_calls": 102,
+    "pred_score_wall_sec": 250.85,
+    "scoring_sec": 16.27
+  },
+  {
+    "name": "probe_v3fix_v2_ep2_empty_verify",
+    "split": "validation",
+    "correct": 100,
+    "n": 120,
+    "accuracy": 83.3333,
+    "mean_tool_calls": 4.4,
+    "llm_calls": 68,
+    "pred_score_wall_sec": 200.67,
+    "scoring_sec": 15.87
+  },
+  {
+    "name": "probe_v3fix_v1_ep3_empty_verify",
+    "split": "validation",
+    "correct": 99,
+    "n": 120,
+    "accuracy": 82.5,
+    "mean_tool_calls": 4.4,
+    "llm_calls": 66,
+    "pred_score_wall_sec": 182.57,
+    "scoring_sec": 15.87
+  }
+]

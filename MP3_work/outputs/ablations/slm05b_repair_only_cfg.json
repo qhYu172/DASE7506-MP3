@@ -1,0 +1,6 @@
+{
+  "use_llm": true,
+  "use_llm_verify": false,
+  "max_new_tokens": 768,
+  "max_llm_calls": 4
+}

@@ -19,8 +19,9 @@ sys.path.insert(0, str(ROOT / "submission"))
 from mp3_sql.common import load_bank, result_fingerprint, read_jsonl
 from mp3_sql.environment import Tools
 from mp3_sql.score import load_cases
+from cpu_harness_v2 import normalize
 from mp3_sql.sqlite_tool import validate_sql
-from submission import normalize, repairs
+repairs = lambda sql, q: []
 
 ALLOWED_FUNCTIONS = set(
     "count sum avg total min max abs round coalesce ifnull nullif lower upper length "

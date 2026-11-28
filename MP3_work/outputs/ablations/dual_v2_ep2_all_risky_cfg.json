@@ -1,0 +1,22 @@
+{
+  "use_schema": true,
+  "use_probe": true,
+  "use_repairs": true,
+  "use_retrieve": true,
+  "use_llm": true,
+  "use_llm_verify": true,
+  "verify_only_risky": true,
+  "verify_skip_strong_nonempty": true,
+  "use_beam_diversity": true,
+  "use_scratch_fallback": true,
+  "probe_on_empty_pass": true,
+  "max_llm_calls": 5,
+  "max_new_tokens": 256,
+  "max_ast_before_llm": 2,
+  "empty_vote_weight": 1.0,
+  "llm_verify_bonus": 5.5,
+  "scratch_verify_bonus": 4.5,
+  "llm_repair_bonus": 1.5,
+  "dual_verify_scratch": true,
+  "verify_only_empty": false
+}
