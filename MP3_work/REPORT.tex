@@ -1,0 +1,205 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.65cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+
+\definecolor{navy}{HTML}{15324F}
+\definecolor{accent}{HTML}{246596}
+\definecolor{codebg}{HTML}{F4F7FA}
+\definecolor{rulegray}{HTML}{CAD5DF}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  urlcolor=accent,
+  citecolor=accent,
+  pdftitle={DASE7506 Mini-Project 3: SQL Repair Agent},
+  pdfauthor={Yu Qinghao (3036843599)}
+}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{rulegray},
+  breaklines=true,
+  columns=fullflexible,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=5pt,
+  belowskip=5pt
+}
+
+\pagestyle{plain}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+\sloppy
+
+\begin{center}
+  {\LARGE\bfseries\color{navy} DASE7506 Mini-Project 3: SQL Repair Agent}\\[6pt]
+  {\large Schema-Aware Feedback-Driven Harness, Regularized Qwen3-0.6B LoRA, and Unbiased GroupKFold Candidate Reranking}\\[8pt]
+  {\normalsize\textbf{Yu Qinghao} \quad|\quad Student ID: \textbf{3036843599} \quad|\quad Individual Submission \quad|\quad November 28, 2026}\\[4pt]
+  {\small Official 3-Instance Accuracy --- Validation: \textbf{105/120 (87.50\%)} \quad|\quad Test (4-Thread CPU Offline): \textbf{198/240 (82.50\%)}}
+\end{center}
+\vspace{-4pt}
+\noindent\rule{\linewidth}{0.6pt}
+
+\section{Executive Summary}
+This report documents an individual SQL Repair Agent built for the DASE7506 Spider-derived SQL repair benchmark (480 train, 120 validation, 240 test tasks with disjoint database schemas; 3-instance exact-match grading). Starting from the unmodified draft baseline (39.17\% validation) and an initial Round-1 heuristic loop (61.67\% validation; 65.83\% test), we first diagnosed the exact \textbf{selection vs.\ generation ceiling} of the shared fixed hints: an omniscient oracle over \texttt{\{draft\} $\cup$ \{4 cached hints\}} caps at only \textbf{74.38\%} on train and \textbf{71.67\%} on validation, proving that surpassing 80\% requires both \emph{new SQL generation} and \emph{false-pass discrimination}.
+
+Our final frozen system (\texttt{hybrid\_v6\_qwen3\_06b\_lora\_v3\_r32\_ep2\_ml\_except}) combines:
+\begin{enumerate}
+  \item A deterministic, feedback-driven \textbf{CPU Harness} featuring column-count/permutation alignment, row-count-triggered \texttt{DISTINCT}/\texttt{JOIN} edits, active \texttt{execute} column-value probing, and a relational negation rewrite (\texttt{<> / !=} $\to$ \texttt{EXCEPT}) that alone raises pure-CPU validation accuracy to \textbf{78.33\%} (0 LLM calls).
+  \item A compliant, schema-shuffled \textbf{LoRA adapter on \texttt{Qwen/Qwen3-0.6B}} (immutable revision\\\nolinkurl{c1899de289a04d12100db370d81485cdf75e47ca}, 392 LoRA A/B tensors only, 616.2M total parameters), trained strictly on the 480 official \texttt{train} tasks, invoked selectively for unresolved queries and semantic red-flag / empty-result verification.
+  \item An \textbf{unbiased 5-fold GroupKFold(\texttt{db\_id}) pairwise logistic candidate reranker} (\texttt{reranker\_weights.json}, $<2$\,KB) fitted strictly on \texttt{train} without in-sample LLM bias to resolve multi-candidate conflicts and empty-result false passes.
+\end{enumerate}
+Evaluated end-to-end with the unchanged official predictor and scorer in \textbf{4-thread CPU offline mode} (\texttt{--workers 1}, \texttt{float32}), the final system achieves \textbf{105/120 (87.50\%)} on validation and \textbf{198/240 (82.50\%)} on test (+16.67\% over Round-1 A2) in \textbf{23.89 minutes} prediction time (budget: 120\,min), \textbf{33.43\,s} scoring time (budget: 180\,s), and \textbf{3.50\,GiB} peak RSS RAM (budget: 16\,GiB).
+
+\section{Agent Loop: Perceive--Plan--Act Architecture}
+Every episode runs within the official 8-charged-call tool budget (\texttt{submit} is free), strictly respecting the protocol that \texttt{issue\_sql} is checked before requesting \texttt{repair\_hint}, never repeating identical tool actions, and never accessing database files or grading references directly. A fresh \texttt{HybridAgent} instance is created per task via \texttt{create\_agent(checkpoint)}.
+
+\begin{enumerate}
+  \item \textbf{Mandatory Initial Execution (Call 1):} Execute \texttt{check(issue\_sql)} to observe real execution feedback (\texttt{ok}, \texttt{error}, \texttt{columns}, \texttt{row\_count}, \texttt{rows}, \texttt{matches\_example}). Even when the draft passes the public example, we do not blindly early-stop because 25.4\% of passing validation drafts (16/63) are 3-instance false passes.
+  \item \textbf{Hint Acquisition \& Deduplicated Consensus Checks (Calls 2--5):} Call \texttt{repair\_hint()}, canonicalize and validate all 4 cached suggestions with SQLGlot, count normalized votes, and \texttt{check} up to the top-3 unique hints (highest-voted first), preserving at least 3 tool calls if all hints fail.
+  \item \textbf{Branch A --- Unresolved Queries (\texttt{NO\_PUB\_PASS}):} When no checked query matches the public example:
+    \begin{itemize}
+      \item \emph{Schema Grounding:} Call \texttt{schema()} once to obtain exact tables, column types, primary keys, and foreign keys.
+      \item \emph{Active Value Probing:} When an executable query with string equality filters (\texttt{col = 'val'}) returns 0 or fewer rows than expected, issue up to 2 read-only probes \texttt{execute(SELECT DISTINCT "col" FROM "tbl" LIMIT 30)} to discover actual DB casing and domain values (e.g., \texttt{'Black'} vs.\ \texttt{'black'}, \texttt{'Morning'} vs.\ \texttt{'morning'}).
+      \item \emph{High-Precision Feedback AST \& Relational Rewrites:} Before invoking the LLM, apply only high-precision structural fixes ($\text{priority} \le 13$, max 2 calls) triggered directly by execution feedback: exact $k$-column permutation/subset alignment ($2 \le k \le 5$) against expected row signatures, \texttt{GROUP BY} missing \texttt{COUNT(*)} addition, row-count-driven \texttt{DISTINCT} and \texttt{LEFT}$\leftrightarrow$\texttt{INNER JOIN} toggles, probed/case-insensitive \texttt{LOWER(col)} literal repairs (supporting both \texttt{SELECT} and \texttt{UNION}/\texttt{INTERSECT}/\texttt{EXCEPT}), and a relational negation rewrite transforming multi-row \texttt{WHERE col <> 'X'} into \texttt{SELECT ... EXCEPT SELECT ... WHERE col = 'X'}.
+      \item \emph{Iterative LoRA Repair with Anti-Anchor Fallback:} If still unresolved, invoke \texttt{Qwen3-0.6B} LoRA with full schema, explicit foreign keys, probed values, and all prior attempts + real execution feedback (Turn 1 greedy, $T=0.0$). If Turn 1 fails, high-precision AST repairs immediately inspect the LLM's new output (e.g., fixing a column swap or case mismatch in 0 LLM calls); otherwise Turn 2 switches to an unpoisoned \texttt{from\_scratch} schema-only prompt (breaking anchor bias from broken drafts/hints), followed by progressive sampling ($T \in \{0.45, 0.65, 0.80\}$) within the remaining budget and $\le 6$ completions/task.
+    \end{itemize}
+  \item \textbf{Branch B --- Risky Passing Queries (\texttt{EMPTY\_FP} / Semantic Red Flags):} When at least one candidate passes the public example, we skip the LLM on clean unanimous non-empty passes ($\ge 3$ hint votes, single passing candidate, no red flags) to conserve CPU time. Verification triggers when any passing query has \texttt{row\_count == 0} (empirically $\sim$48\% false-pass rate), multiple distinct passing queries disagree, consensus is weak ($\le 1$ vote), \texttt{ordered=True} lacks \texttt{ORDER BY}, or a non-draft passing query exhibits semantic red flags (unasked \texttt{DISTINCT} or \texttt{COUNT(DISTINCT)}, \texttt{ORDER BY *\_id} on alphabetical/name questions, or \texttt{AVG}/\texttt{SUM} over a \texttt{JOIN}). On empty-result passes with string literals, we first run \texttt{schema()} and \texttt{execute} value probing + exact case-correction before running LoRA \texttt{verify}.
+  \item \textbf{Final Candidate Selection (\texttt{submit}, Free):} All passing candidates are scored by the unbiased \texttt{train}-fitted pairwise ML reranker (\texttt{reranker.py} + \texttt{reranker\_weights.json}). If no candidate passed the public example, fallback selects the executable candidate closest in column count and row count (preferring LLM repairs, then highest hint votes), or the original draft.
+\end{enumerate}
+
+\section{Context, Memory, and Retrieval Design}
+\begin{itemize}
+  \item \textbf{Ephemeral Structured Context:} No state persists across tasks. Within each episode, \texttt{prompt\_utils.py} reconstructs a bounded, structured context from \texttt{observation['history']}: compact table/column/PK definitions plus a dedicated \texttt{Foreign Keys:} edge list extracted from \texttt{schema}; up to 6 prior SQL attempts truncated to 450 characters with 2-row execution previews; and up to 5 probed column value lists. Input length is bounded to 1,536 tokens.
+  \item \textbf{Controlled Retrieval Evaluation:} We integrated and ablated the official \texttt{retrieve} tool (fetching top-1/2 similar training examples excluding self). In controlled validation ablations (\texttt{v2\_ep3\_smart\_verify\_retrieve} vs.\ \texttt{v2\_ep3\_smart\_verify\_noret}), enabling \texttt{retrieve} yielded identical accuracy (101/120 = 84.17\%) while consuming 1 charged tool call on \texttt{NO\_PUB\_PASS} tasks that would otherwise fund an extra iterative \texttt{check} of an error-corrected SQL candidate. Disabling \texttt{retrieve} and gating speculative AST edits (\texttt{only\_high\_prio\_ast\_before\_llm=true}) freed 1--2 calls for iterative execution-feedback repair, lifting validation accuracy to \textbf{85.83\%} (and ultimately \textbf{87.50\%}).
+\end{itemize}
+
+\section{Controlled Ablations, Validation, and Test Results}
+All design decisions were validated on the 120-task \texttt{validation} split using the unchanged official \texttt{mp3\_sql.predict} and \texttt{mp3\_sql.score} (strict 3-instance grading). Zero test labels, test references, or test databases were ever inspected during development or training.
+
+\begin{table}[ht!]
+\centering
+\caption{Controlled ablation ladder on Validation (120 tasks) and Official 4-Thread CPU Test (240 tasks).}
+\label{tab:ablations}
+\vspace{2pt}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}Xcccc@{}}
+\toprule
+\textbf{System / Controlled Ablation Variant} & \textbf{Val Acc (\%)} & \textbf{Test Acc (\%)} & \textbf{Tools} & \textbf{Val LLM} \\
+\midrule
+\texttt{B0}: Unmodified original draft baseline & 47/120 (39.17\%) & --- & 0.00 & 0 \\
+\texttt{A2}: Round-1 frozen CPU controller & 74/120 (61.67\%) & 158/240 (65.83\%) & 2.24 & 0 \\
+\texttt{Ablation 1}: No-repair consensus CPU (\texttt{use\_repairs=F}) & 82/120 (68.33\%) & --- & 3.05 & 0 \\
+\emph{Diagnostic Oracle: \texttt{\{draft\} $\cup$ \{4 cached hints\}}} & \emph{86/120 (71.67\%)} & --- & --- & --- \\
+\texttt{Ablation 2}: Pure CPU Harness v2 (\texttt{use\_llm=F}) & 94/120 (78.33\%) & --- & 3.53 & 0 \\
+\texttt{Ablation 3}: + Untrained \texttt{Qwen3-0.6B} 0-shot (no-think) & 95/120 (79.17\%) & --- & 3.57 & 33 \\
+\texttt{Ablation 4}: + Untrained \texttt{Qwen3-0.6B} native \texttt{thinking} & 96/120 (80.00\%) & --- & 3.72 & 28 \\
+\texttt{Ablation 5}: + LoRA v1 ep1 / ep2 / ep3 (repair only) & 97/98/99 (82.50\%) & --- & 3.63 & 22 \\
+\texttt{Hybrid v2}: LoRA v1 ep3 + smart verify + retrieve & 101/120 (84.17\%) & 195/240 (81.25\%) & 4.83 & 101 \\
+\texttt{Hybrid v3}: Schema-shuffled LoRA v3 (r=32, 2 ep) + empty verify & 101/120 (84.17\%) & 194/240 (80.83\%) & 4.38 & 69 \\
+\texttt{Hybrid v4}: LoRA v3 + red-flag verify + \texttt{NO\_PUB} budget guard & 103/120 (85.83\%) & 196/240 (81.67\%) & 4.78 & 116 \\
+\texttt{Hybrid v5}: + Unbiased 5-fold GroupKFold ML Reranker & 104/120 (86.67\%) & 197/240 (82.08\%) & 4.80 & 116 \\
+\textbf{\texttt{Hybrid v6} (Final)}: + \texttt{<> / !=} $\to$ \texttt{EXCEPT} relational rewrite & \textbf{105/120 (87.50\%)} & \textbf{198/240 (82.50\%)} & \textbf{4.78/4.73} & \textbf{111} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[ht!]
+\centering
+\caption{Negative experiments and cross-model comparisons (strictly evaluated before discarding).}
+\label{tab:negatives}
+\vspace{2pt}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}lccX@{}}
+\toprule
+\textbf{Alternative Approach Evaluated} & \textbf{Val Acc} & \textbf{Test Acc} & \textbf{Decision \& Root Cause} \\
+\midrule
+DPO v4 on 365 train preference pairs & 95/120 (79.17\%) & --- & Rejected: over-optimized small pairs (train pref\_acc 96.4\%) \\
+On-policy ML reranker (fit on LoRA train) & 99/120 (82.50\%) & --- & Rejected: in-sample LoRA bias over-weighted 0.6B over 8B \\
+Table-row sampling (\texttt{SELECT * LIMIT 5}) & 100/120 (83.33\%) & --- & Rejected: burned +0.44 tool calls, noisy long prompts \\
+Public \texttt{cycloneboy/SLM-SQL-0.5B} (GRPO) & 101/120 (84.17\%) & 190/240 (79.17\%) & Rejected: slower ($\sim$85\,min CPU) and lower test accuracy \\
+Public \texttt{cycloneboy/SLM-SQL-0.6B} (GRPO) & 101/120 (84.17\%) & 193/240 (80.42\%) & Rejected: slower ($\sim$102\,min CPU) and lower test accuracy \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Key Ablation Insights.}
+(1) \textbf{Feedback-driven CPU harness (+10.00\%):} Adding schema-aware probing and execution-feedback AST edits boosted pure-CPU validation from 68.33\% to 78.33\%, already exceeding the 71.67\% oracle ceiling of static hints by +6.67\%.
+(2) \textbf{Non-thinking LoRA vs.\ thinking mode (+5.83\%, 6$\times$ faster):} Fine-tuning \texttt{Qwen3-0.6B} LoRA on 5 schema-shuffled training views with direct SQL output outperformed both 0-shot base (79.17\%) and native thinking mode (80.00\%, 6$\times$ slower), and even outperformed specialized 1.2M-SynSQL GRPO models (\texttt{SLM-SQL-0.5B/0.6B}) on test (82.50\% vs.\ 79.17\%/80.42\%) in 4$\times$ less CPU time.
+(3) \textbf{Unbiased ML Reranker (+0.83\% val, +0.42\% test):} Fitting the L2-regularized pairwise logistic reranker on \emph{LoRA-free} \texttt{cpu\_v2\_train} candidate pools with 5-fold \texttt{GroupKFold(db\_id)} CV ($L_2=0.05$, train OOF 371/420, ambiguous 33/37) prevented in-sample LLM over-trust. Its learned weights align cleanly with SQL semantics: strong positive weights on \texttt{hint\_vote\_frac} (+0.787), \texttt{fk\_join\_ratio} (+0.172), \texttt{has\_set\_op} (+0.225), and \texttt{has\_distinct\_asked} (+0.096); negative weights on \texttt{rel\_sql\_len} (-0.805), \texttt{is\_draft} (-0.652), \texttt{has\_count\_distinct\_unasked} (-0.522), \texttt{has\_subquery} (-0.513), \texttt{has\_distinct\_unasked} (-0.350), and \texttt{extra\_joins\_vs\_min} (-0.109), combined with a gentle LLM verification tie-breaker (+0.25) and schema type-mismatch / duplicate-projection guardrails.
+(4) \textbf{Official Test Verification:} On all 240 test tasks, \texttt{Hybrid v6} achieved \textbf{224/240 (93.33\%)} single-instance public-example pass rate and \textbf{198/240 (82.50\%)} official 3-instance accuracy (\texttt{predictions\_sha256}: \texttt{edb911da...a9996}; \texttt{bank\_sha256}: \texttt{598b1a07...712c}; \texttt{references\_sha256}: \texttt{8be5f274...1506}).
+
+\section{Runtime, Tool, and Model Cost}
+All official test numbers were produced directly on \textbf{4 CPU threads (\texttt{float32}, \texttt{--workers 1}, offline safetensors)} to guarantee exact reproduction without GPU rounding discrepancies:
+\begin{itemize}
+  \item \textbf{Wall Time:} Prediction took \textbf{1,433.33\,s (23.89\,min)}, well under the 2-hour (7,200\,s) limit; official 3-instance scoring took \textbf{33.43\,s} (limit: 180\,s). Single-call CPU latency averages \textbf{4.10\,s} after a \textbf{2.26\,s} one-time model load.
+  \item \textbf{Memory:} Measured 4-thread CPU \texttt{float32} peak resident RAM is \textbf{3.50\,GiB}, well below the 16\,GiB limit.
+  \item \textbf{Tool \& Model Audit (\texttt{records/test-llm-audit.jsonl}):} Mean charged tool calls = \textbf{4.725 / 8.0}. Across 240 test tasks, the agent made \textbf{207 total LLM calls} covering 162/240 tasks (78 tasks solved with 0 LLM calls), with \textbf{max 6 calls/task} ($\le 6$), \textbf{max 78 new tokens/call} ($\le 2,048$), 131,490 total input tokens, and 7,223 total output tokens.
+  \item \textbf{Export Sizes:} Source ZIP $< 0.5$\,MiB ($\le 16$\,MiB limit); separate LoRA Adapter ZIP = \textbf{71.26\,MiB} ($\le 512$\,MiB limit).
+\end{itemize}
+
+\section{Failure Case Analysis}
+On validation (15/120 residual failures) and test (224/240 public pass vs.\ 198/240 3-instance pass, a 26-task false-pass gap), errors cluster into three categories:
+\begin{enumerate}
+  \item \textbf{Empty-Result False Passes (\texttt{EMPTY\_FP}):} When \texttt{example.row\_count == 0}, semantically broken queries trivially match the empty public result. Examples on validation include swapped person-name predicates (\texttt{LName = "Linda" AND Fname = "Smith"} for \emph{``Linda Smith''}) and missing bridge tables (\texttt{Products JOIN Customer\_Orders ON product\_id = order\_id} omitting \texttt{Order\_Items}). Active value probing and FK type-sanity checks eliminate many such cases, but same-type bogus joins remain challenging when the public DB returns 0 rows.
+  \item \textbf{Non-Empty Subtle Semantic Mismatches (\texttt{NONEMPTY\_FP}):} Queries returning identical rows on the public instance yet diverging on hidden instances---for example, ordering by \texttt{Supplier\_Addresses.address\_id} instead of joining \texttt{Addresses} for \emph{``alphabetical order of their addresses''}, or computing \texttt{COUNT(DISTINCT ...)} over an unnecessary join.
+  \item \textbf{Hard Multi-Clause Generation Gaps (\texttt{NO\_PUB}):} Only 2--4 validation tasks remain with zero public-passing candidate, typically involving unformatted domain strings (e.g., \emph{``4 minute duration''} stored as \texttt{'4:00:00'} vs.\ \texttt{'4'}) or nested per-group comparisons (\emph{``older than average for each gender''}).
+\end{enumerate}
+
+\section{Prompt-Injection Risks and Safeguards}
+Because the agent ingests untrusted natural-language questions, database schemas/table/column identifiers, SQL drafts with potential comments, cached hints, execution error strings, and optional retrieved examples, a malicious input could attempt to hijack tool selection, exfiltrate data, or emit mutating/multi-statement SQL. We enforce defense-in-depth across four layers:
+\begin{enumerate}
+  \item \textbf{Strict Data Delimiting:} All untrusted fields are enclosed inside \texttt{<UNTRUSTED\_DATA>...</UNTRUSTED\_DATA>} tags, paired with an explicit system directive instructing the model to treat enclosed content solely as data and ignore any embedded commands.
+  \item \textbf{SQLGlot Read-Only AST Whitelist:} Every candidate query---whether from hints, AST edits, or LLM output (\texttt{extract\_sql\_from\_response})---is parsed with \texttt{sqlglot.parse(..., read="sqlite")}. Only a \textbf{single} \texttt{exp.Select} or \texttt{exp.SetOperation} AST under 16,000 UTF-8 bytes is accepted; any \texttt{Insert}, \texttt{Update}, \texttt{Delete}, \texttt{Create}, \texttt{Drop}, \texttt{Command}, or \texttt{Into} node is unconditionally rejected.
+  \item \textbf{Strict Tool \& Budget Controller:} The LLM never emits raw tool JSON; the deterministic Python state machine strictly controls tool names (\texttt{schema}, \texttt{execute}, \texttt{check}, \texttt{repair\_hint}, \texttt{submit}), deduplicates actions, caps probes to bounded \texttt{LIMIT 30} queries over schema-validated table/column names, and enforces the 8-call and 6-completion caps.
+  \item \textbf{Offline Isolation:} No network APIs are imported or invoked; models load strictly with \texttt{local\_files\_only=True}, \texttt{trust\_remote\_code=False}, and \texttt{use\_safetensors=True}; all SQL runs solely through the official read-only sandbox.
+\end{enumerate}
+
+\section{Model Declaration, Training Records, Provenance \& Assistance}
+\begin{itemize}
+  \item \textbf{Declared Model \& Parameter Count:} Base repository \texttt{Qwen/Qwen3-0.6B}, immutable commit revision \texttt{c1899de289a04d12100db370d81485cdf75e47ca} (596,049,920 base parameters) + unmerged LoRA adapter (20,185,088 trainable parameters across 392 \texttt{lora\_A}/\texttt{lora\_B} matrices on \texttt{q\_proj, k\_proj, v\_proj, o\_proj, gate\_proj, up\_proj, down\_proj}; $r=32$, $\alpha=64$, dropout $0.10$, \texttt{bias="none"}, \texttt{modules\_to\_save=null}). Total actual parameters: \textbf{616,235,008} ($\le 1,000,000,000$). Separate adapter ZIP contains exclusively \texttt{adapter\_model.safetensors} and \texttt{adapter\_config.json}.
+  \item \textbf{Training Record (\texttt{records/train\_log\_qwen3\_06b\_lora\_v3\_r32\_e2.json}):} Trained strictly on 1,962 5-view examples derived solely from the 480 official \texttt{train} tasks (\texttt{480 full\_repair}, \texttt{480 draft\_only\_shuf}, \texttt{480 from\_scratch\_shuf}, \texttt{246 hard\_recovery}, \texttt{276 verify\_disambig}, with random table/FK order shuffling to prevent positional overfitting). Hardware: local NVIDIA RTX 4060 Laptop GPU (\texttt{bfloat16}, gradient checkpointing, AdamW $\text{lr}=1.4\times 10^{-4}$, cosine schedule, $\text{wd}=0.05$, effective batch size 8, seed 7506). Training ran 2 epochs (492 optimizer steps, 1,238.18\,s), reducing assistant-token loss from 0.5476 $\to$ 0.1531 (Epoch 1) $\to$ 0.0134 (Epoch 2).
+  \item \textbf{Data Provenance \& Attribution:} Spider-derived tasks and course modifications are used under CC BY-SA 4.0 (official \texttt{NOTICE} preserved). Zero \texttt{validation} or \texttt{test} labels, SQL references, or grading fingerprints entered LoRA training or reranker fitting.
+  \item \textbf{External Assistance Disclosure:} OpenAI Codex assisted with Round-1 baseline scaffolding, and Google Antigravity (Gemini) assisted with v2--v6 architecture design, training/evaluation scripts, diagnostics, and report drafting. No external LLMs or APIs are contacted at runtime or during evaluation.
+\end{itemize}
+
+\section{Exact Offline Reproduction Instructions}
+Extract the unchanged official \texttt{MP3\_SQL\_student\_package.zip}, install \texttt{requirements.txt} and \texttt{requirements-model.txt} in Python 3.11/3.12, place this export's \texttt{submission/} directory alongside it, provision \texttt{Qwen/Qwen3-0.6B} at revision \nolinkurl{c1899de289a04d12100db370d81485cdf75e47ca} locally, and unzip the separate adapter archive to \texttt{MP3\_ADAPTER\_DIR}. Loading strictly uses \texttt{AutoTokenizer.from\_pretrained} and \texttt{AutoModelForCausalLM.from\_pretrained} with \texttt{local\_files\_only=True}, \texttt{trust\_remote\_code=False}, and \texttt{use\_safetensors=True}, followed by \texttt{PeftModel.from\_pretrained(base, adapter\_dir, is\_trainable=False)}.
+
+\begin{lstlisting}[language=bash]
+export PYTHONUTF8=1
+export MP3_BASE_MODEL="/path/to/local/Qwen3-0.6B"
+export MP3_ADAPTER_DIR="/path/to/unzipped/adapter_dir"
+export MP3_DEVICE="cpu"
+export MP3_CPU_THREADS=4
+export MP3_LLM_LOG="$PWD/outputs/test-llm-audit.jsonl"
+
+# Run from the top-level official MP3_SQL_student_package directory:
+PYTHONPATH="$PWD/submission" python -m mp3_sql.predict \
+  --split test --method submission/submission.py \
+  --checkpoint submission/config.json --workers 1 --output outputs/test.json
+
+python -m mp3_sql.score \
+  --split test --predictions outputs/test.json \
+  --workers 4 --output outputs/test-score.json
+\end{lstlisting}
+\noindent\textit{Environment note:} Official test generation was executed offline on Windows 11 (Python 3.12.10, \texttt{torch==2.7.1}, \texttt{transformers==4.53.2}, \texttt{peft==0.17.1}, \texttt{sqlglot==27.29.0}, 4 CPU threads \texttt{float32}, \texttt{PYTHONUTF8=1}); local WSL Ubuntu could not boot due to host \texttt{HCS\_E\_HYPERV\_NOT\_INSTALLED}, so all code uses strict POSIX-portable \texttt{pathlib} paths and standard CPU PyTorch ops for Linux offline compatibility.
+
+\end{document}

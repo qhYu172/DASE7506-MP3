@@ -69,6 +69,12 @@ def build_packages(config_path: Path, pred_path: Path, score_path: Path, adapter
     rr_w = SUBMISSION / "reranker_weights.json"
     if rr_w.exists():
         include_files.append((rr_w, "submission/reranker_weights.json"))
+    report_pdf = SUBMISSION / "report.pdf"
+    if report_pdf.exists():
+        include_files.append((report_pdf, "submission/report.pdf"))
+    report_tex = ROOT / "REPORT.tex"
+    if report_tex.exists():
+        include_files.append((report_tex, "REPORT.tex"))
 
     with zipfile.ZipFile(src_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for src, arc in include_files:
